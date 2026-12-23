@@ -44,7 +44,9 @@ jobs:
   test:
     needs: kontrola
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # Obraz už prohlížeče má, nic se nestahuje. Verze musí být stejná jako @playwright/test v package.json.
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -52,19 +54,15 @@ jobs:
         part: [core, klima, energie, dum]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
           name: dist
           path: dist
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npx playwright test --project=${{ matrix.part }}-${{ matrix.browser }}
         env:
           CI: "1"
+          HOME: /root
           PW_WEBKIT: ${{ matrix.browser == 'webkit' && '1' || '' }}
 
   vydani:
