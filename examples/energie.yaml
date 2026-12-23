@@ -1,0 +1,308 @@
+# =============================================================================
+# Energie Dashboard – kompletní konfigurace jedné karty (CURRENT_SPEC.md, Konfigurace)
+#
+# Jsou tu VŠECHNA nastavení s výchozími hodnotami. Klíč bez hodnoty (např. "power:") nebo
+# smazaný klíč = výchozí hodnota. Entity výchozí hodnotu nemají (nenastavená entita = „––“).
+# ID entit potvrdil export z 24. 10. 2026 (ENTITY_MAP.md). Špatná hodnota zastaví kartu
+# chybou, která jmenuje klíč; neznámý klíč v sekci je také chyba. Test hlídá, že tu žádné
+# nastavení nechybí.
+# =============================================================================
+type: custom:ha-energie-dashboard
+language: auto                  # jazyk karty: auto (podle Home Assistantu: čeština, švédština, jinak angličtina), cs, sv, en
+
+# ----------------------------------------------------------------- nadpisy panelů
+# Bez hodnoty se panely jmenují podle jazyka karty. Každý nadpis je text, nebo podle jazyka {cs, en, sv}; bez jazyka karty se vezme angličtina, pak první uvedený.
+titles:
+  electricity:
+    cs: Elektřina
+    en: Electricity
+    sv: El
+  car:
+    cs: BMW i3
+    en: BMW i3
+    sv: BMW i3
+  water:
+    cs: Teplá voda
+    en: Hot water
+    sv: Varmvatten
+pv:
+  power: sensor.goodwe_pv_power                         # výkon FVE (W)
+  total_generation: sensor.goodwe_total_pv_generation   # čítač výroby za celou dobu (kWh, total_increasing); z jeho statistik je historie a učená křivka Slunce
+battery:
+  power: sensor.goodwe_battery_power                    # výkon baterie (W), kladné = vybíjení
+  state_of_charge: sensor.goodwe_battery_state_of_charge  # nabití baterie (%)
+  depth_of_discharge: number.goodwe_depth_of_discharge_on_grid  # hloubka vybití ze střídače (%), entita number nebo sensor; rezerva = 100 − hodnota (80 % → rezerva 20 %)
+  reserve: 20                                           # % rezerva baterie, jen když střídač hloubku vybití nehlásí (pod ní je výplň dlaždice Baterie oranžová)
+  reserve_margin: 2                                     # % nad rezervou, do kterých je baterie, která se už nevybíjí, „na rezervě“ (střídač se zastaví kousek nad limitem)
+  full: 97                                              # % od kterých je baterie, která se už nenabíjí, plná (důvod „baterie plná“ za „Přebytek jde do sítě“)
+  rest_power: 50                                        # W, pod nimi baterie stojí (už se nenabíjí ani nevybíjí): pro „plná“ a „na rezervě“
+  # Detail baterie (klepnutí na dlaždici Baterie → Detail baterie); všechno je volitelné, bez entity je hodnota „––“
+  state_of_health: sensor.goodwe_battery_state_of_health  # zdraví baterie SOH (%)
+  voltage: sensor.goodwe_battery_voltage                # napětí baterie (V)
+  current: sensor.goodwe_battery_current                # proud baterie (A)
+  temperature: sensor.goodwe_battery_temperature        # teplota baterie (°C)
+  min_cell_voltage: sensor.goodwe_battery_min_cell_voltage  # nejnižší napětí článku (V)
+  max_cell_voltage: sensor.goodwe_battery_max_cell_voltage  # nejvyšší napětí článku (V)
+  min_cell_temperature: sensor.goodwe_battery_min_cell_temperature  # nejnižší teplota článku (°C)
+  max_cell_temperature: sensor.goodwe_battery_max_cell_temperature  # nejvyšší teplota článku (°C)
+  total_charge: sensor.goodwe_total_battery_charge      # čítač nabití za celou dobu (kWh, total_increasing)
+  total_discharge: sensor.goodwe_total_battery_discharge  # čítač vybití za celou dobu (kWh, total_increasing)
+  inverter_temperature_air: sensor.goodwe_inverter_temperature_air  # teplota střídače, vzduch (°C)
+  inverter_temperature_radiator: sensor.goodwe_inverter_temperature_radiator  # teplota střídače, chladič (°C)
+  mode: sensor.goodwe_battery_mode                      # režim baterie, text tak, jak ho hlásí střídač
+  charge_limit: sensor.goodwe_battery_charge_limit      # limit nabíjení (A)
+  discharge_limit: sensor.goodwe_battery_discharge_limit  # limit vybíjení (A)
+  error: sensor.goodwe_battery_error                    # chyba baterie, prázdné = žádná
+  warning: sensor.goodwe_battery_warning                # varování baterie, prázdné = žádné
+  operation_mode: select.goodwe_inverter_operation_mode  # režim střídače (select.…); jiný než general se napíše za „Přebytek jde do sítě“
+  capacity: 11.2                                        # kWh využitelná kapacita (odhady času, ekvivalentní cykly, zátěž v C)
+  imbalance_good: 15                                    # mV rozbalancování článků, do kterého je „výborné“ (návrh)
+  imbalance_warn: 30                                    # mV rozbalancování, do kterého je „dobré“ (nad tím „pozor“) (návrh)
+  imbalance_fault: 100                                  # mV rozbalancování, nad kterým je „chyba“ (návrh)
+  default_range: 1d                                     # s jakým obdobím se otevře historie v Detailu baterie: 1d, 7d nebo 30d (poslední volba se pamatuje)
+grid:
+  power: sensor.goodwe_meter_active_power_total         # elektroměr (W), záporné = odběr ze sítě
+  total_import: sensor.goodwe_meter_total_energy_import # čítač odběru ze sítě (kWh, total_increasing); z jeho statistik je historie Domu
+  total_export: sensor.goodwe_meter_total_energy_export # čítač přetoku do sítě (kWh, total_increasing)
+house:
+  power: sensor.goodwe_house_consumption                # spotřeba domu (W), včetně wallboxu
+  label: appliances                                     # štítek spotřebičů v Home Assistantu (zařízení se štítkem a s měřením výkonu se ukážou v popupu a Detailu Dům)
+  default_range: 1d                                     # s jakým obdobím se otevře historie v Detailu Dům: 1d, 7d nebo 30d (poslední volba se pamatuje)
+  appliances:                                           # spotřebiče a jejich pomocníci cyklu podle názvu zařízení; power a energy jsou volitelné, pokud štítek spotřebiče funguje (bez pomocníků se ukáže jen výkon)
+    - name:                                             # název zařízení v Home Assistantu (kterýkoli z uvedených), zobrazí se ten v jazyce karty; stačí i prostý text
+        cs: Pračka
+        en: Washing machine
+        sv: Tvättmaskin
+      icon: mdi:washing-machine
+      power: sensor.technicka_mistnost_pracka
+      energy: sensor.technicka_mistnost_pracka_energie
+      running: input_boolean.technicka_mistnost_pracka_bezi
+      start_energy: input_number.technicka_mistnost_pracka_power_start
+    - name:
+        cs: Sušička
+        en: Tumble dryer
+        sv: Torktumlare
+      icon: mdi:tumble-dryer
+      power: sensor.technicka_mistnost_susicka
+      energy: sensor.technicka_mistnost_susicka_energie
+      running: input_boolean.technicka_mistnost_susicka_bezi
+      start_energy: input_number.technicka_mistnost_susicka_power_start
+    - name:
+        cs: Myčka
+        en: Dishwasher
+        sv: Diskmaskin
+      icon: mdi:dishwasher
+      power: sensor.kuchyne_mycka
+      energy: sensor.kuchyne_mycka_energie
+      running: input_boolean.kuchyne_mycka_bezi
+      start_energy: input_number.kuchyne_mycka_start_energie
+  groups:                                               # skupiny spotřebičů, každá jeden řádek v Detailu Dům: součet výkonu teď a energie od půlnoci, po rozkliku tabulka zařízení (bez cyklů, bez prahu)
+    - name:                                             # název textem, nebo podle jazyka (cs, en, sv; chybí-li jazyk, vezme se en)
+        cs: Kuchyně
+        en: Kitchen
+        sv: Kök
+      icon: mdi:silverware-fork-knife                   # ikona řádku (výchozí mdi:power-plug)
+      appliances:                                       # name (text nebo podle jazyka) a power jsou povinné, energy (čítač kWh) volitelný, bez něj se energie spočítá z výkonu; running (input_boolean nebo binary_sensor) je volitelný a dává dobu běhu v popupu, warn_after (minuty) k němu přidá upozornění, že běží příliš dlouho
+        - name:
+            cs: Digestoř
+            en: Cooker hood
+            sv: Spisfläkt
+          power: sensor.kuchyne_digestor
+          energy: sensor.kuchyne_digestor_energy
+        - name:
+            cs: Lednice
+            en: Fridge
+            sv: Kylskåp
+          power: sensor.kuchyne_lednice
+          energy: sensor.kuchyne_lednice_energie
+        - name:
+            cs: Trouba
+            en: Oven
+            sv: Ugn
+          power: sensor.kuchyne_trouba
+          energy: sensor.kuchyne_trouba_energie
+          running: binary_sensor.kuchyne_trouba_bezi          # zapnuto od 25 W, vypnuto pod 1 W (ha-config, yaml/packages/spotrebice.yaml)
+          warn_after: 120                                     # min: po tak dlouhém běhu se nahoře ukáže upozornění „Trouba běží už 2 h“ (bez klíče žádné)
+        - name:
+            cs: Mikrovlnka
+            en: Microwave
+            sv: Mikrovågsugn
+          power: sensor.kuchyne_mikrovlnka
+          energy: sensor.kuchyne_mikrovlnka_energie
+        - name:
+            cs: Varná deska
+            en: Cooktop
+            sv: Spishäll
+          power: sensor.kuchyne_varna_deska
+          energy: sensor.kuchyne_varna_deska_energie
+          running: binary_sensor.kuchyne_varna_deska_bezi     # zapnuto od 25 W, vypnuto pod 1 W (ha-config, yaml/packages/spotrebice.yaml)
+        - name:
+            cs: Ostrůvek
+            en: Kitchen Island
+            sv: Köksö
+          power: sensor.kuchyne_ostruvek
+          energy: sensor.kuchyne_ostruvek_energie
+        - name:
+            cs: Pracovní linka
+            en: Worktop
+            sv: Arbetsbänk
+          power: sensor.cuco_v2eur_620d_electric_power        # stejný senzor jako zařízení se štítkem spotřebičů: v seznamu se ukáže jen jednou, ve skupině
+          energy: sensor.kuchyne_pracovni_linka_energie
+
+# ------------------------------------------------------------------ auto a wallbox
+car:
+  state_of_charge: sensor.vin_stav_nabiti_predikce_integrace  # nabití auta (%); ID obsahuje VIN, doplňte své
+  range: sensor.i3_120_range_ev_remaining_range         # dojezd (km)
+  capacity: sensor.vin_vyuzitelne_energie_z_vysokonapetove_baterie_plne_nabita_predpokladana  # užitečná energie plné baterie (kWh); z ní, z nabití a z dojezdu se počítá spotřeba auta a km ze slunce; ID obsahuje VIN, doplňte své
+  image: image.vin                                      # obrázek auta (image.…); ID obsahuje VIN, doplňte své
+  last_message: sensor.garaz_bmw_i3_2                   # čas poslední zprávy z auta (timestamp); v řádku Wallbox „data auta před 3 h“
+  image_scale: 2                                        # × velikost obrázku auta (roste nahoru a do stran, spodek zůstává); 0,5–3
+  link: /dashboard-bmw                                  # kam vede dvojklep nebo podržení obrázku auta (cesta nebo https://…); "" = nikam
+wallbox:
+  power: sensor.wallbox_total_power                     # výkon wallboxu (W)
+  status: sensor.wallbox_charge_status                  # Disconnected / Waiting / Charging
+  boost: switch.wallbox_boost                           # boost wallboxu (switch.…)
+  block_charging: switch.wallbox_1_block_charging       # zablokovat nabíjení (bojler má přednost)
+  block_by_automation: input_boolean.nabijeni_blokace_automatikou  # zapnuté, když blokaci drží automatika (bezpečné ukončení nabíjení); varování se pak neukazuje
+  mode: input_select.nabijeni_auta_rezim                # režim Přetoky / Auto / Boost (pomocník HA); bez klíče přepínač Přetoky | Boost na boost
+  target_auto: input_number.nabijeni_auta_cil_auto      # „Nabít do“ v režimu Auto (% auta); značka na měřiči pod 100
+  target_boost: input_number.nabijeni_auta_cil_boost    # „Nabít do“ v Boostu (% auta)
+  step: sensor.nabijeni_auta_krok                       # kde je pravidlo Auto (kód); atribut posledni_konec „kód|čas“, zimni_boost = Boost nekončí na dně baterie ani bez slunce
+  priority: input_boolean.nabijeni_auta_prednost        # přednost auta před vodou (pravidlo Auto)
+  shadow: input_boolean.nabijeni_auta_stin              # stínový provoz pravidla Auto: dokud je zapnutý, karta volbu Auto nenabízí
+  last_end: input_text.nabijeni_auta_posledni_konec     # proč a kdy skončil Boost; z jeho historie je časová osa dne v (i)
+  solar_start: number.wallbox_6_4_trigger_on_power      # přetok na fázi, od kterého AZ Router rozjede nabíjení (karta ukazuje × fáze)
+  block_solar: switch.wallbox_3_block_solar_charging    # blokace nabíjení z přetoků (AZ Router); důvod „přetoky zablokované“
+  window: switch.wallbox_6_1_allow_solar_charging_only_in_time_window  # nabíjení z přetoků jen v okně (AZ Router)
+  window_start: time.wallbox_6_2_start_time             # začátek okna (time.…); důvod „mimo okno 8:00–17:30“
+  window_end: time.wallbox_6_3_stop_time                # konec okna (time.…)
+  charging_power: number.wallbox_7_1_manual_charging_power  # nabíjecí výkon v boostu (number.…, W na fázi); k ověření
+  phases: 3                                             # počet fází (celkový výkon = hodnota entity × fáze)
+  power_min: 4200                                       # W nejnižší nabíjecí výkon (všechny fáze)
+  power_max: 11100                                      # W nejvyšší nabíjecí výkon (všechny fáze)
+  power_step: 300                                       # W krok nabíjecího výkonu (všechny fáze)
+  start_min: 1200                                       # W nejnižší „Rozjezd z přetoku“ (všechny fáze)
+  start_max: 4200                                       # W nejvyšší „Rozjezd z přetoku“ (všechny fáze)
+  boost_grace: 120                                      # s po zapnutí Boostu, než karta řekne „auto nebere“ (auto se chvíli rozjíždí)
+
+# ---------------------------------------------------------------------- teplá voda
+boiler:
+  power: sensor.tuv_power_total                         # výkon bojleru (W)
+  temperature: sensor.tuv_temperature                   # teplota vody v bojleru (°C)
+  boost: switch.tuv_boost                               # boost bojleru (switch.…)
+  target_temperature: number.tuv_2_1_target_temperature # cíl ohřevu z přebytku (number.…)
+  boost_target_temperature: number.tuv_2_2_boost_target_temperature  # cíl ohřevu v boostu (number.…); nesmí být vyšší než cíl z přebytku
+  block_solar: switch.tuv_3_2_block_solar_heating      # blokace ohřevu z přetoků (AZ Router); důvod „přetoky zablokované“
+  window: switch.tuv_3_4_allow_solar_heating_only_in_time_window  # ohřev z přetoků jen v okně (AZ Router)
+  window_start: time.tuv_3_4_1_window_start             # začátek okna (time.…); důvod „mimo okno 7:00–19:00“
+  window_end: time.tuv_3_4_2_window_stop                # konec okna (time.…)
+  target_min: 20                                        # °C nejnižší cíl ohřevu
+  target_max: 85                                        # °C nejvyšší cíl ohřevu
+  target_step: 5                                        # °C krok cíle ohřevu
+  show: heating                                         # heating = dlaždice Bojler jen při ohřevu a hold_minutes po něm; always = v diagramu vždy
+  hold_minutes: 15                                      # min, jak dlouho po konci ohřevu zůstane dlaždice vidět (jen při show: heating)
+  hot_margin: 2                                         # °C pod cílem z přebytku, od kterých je voda nahřátá (důvod „nahřáto“, když přebytek jde do sítě)
+water:
+  gauge_min: 15                                         # °C začátek obou obloukových měřičů a výplně dlaždice Bojler
+  gauge_max: 65                                         # °C konec měřičů (platí vyšší z této hodnoty a cíle Přetoky)
+tank:
+  water_heater: water_heater.technicka_mistnost_tado_ce_tepla_voda  # zásobník (water_heater.…)
+  temp_min: 38                                          # °C nejnižší teplota zásobníku (v Off drží kotel toto minimum)
+  temp_max: 65                                          # °C nejvyšší teplota zásobníku
+  temp_step: 1                                          # °C krok teploty zásobníku
+mixing:
+  valve_c1: switch.technicka_mistnost_ventil_c1         # ventil C1 (switch.…)
+  valve_c2: switch.technicka_mistnost_ventil_c2         # ventil C2 (switch.…); mísí = C1 vypnutý a C2 zapnutý; karta spíná oba ventily přímo
+
+# --------------------------------------------- předpověď slunce (Detail slunce → Výhled)
+# Vše je volitelné. Bez předpovědi karta odhaduje den z tempa výroby a z učené křivky „možné“.
+# Kilowatthodiny dne dává integrace Open-Meteo Solar Forecast, Forecast.Solar nebo Solcast;
+# názvy entit podle vaší instalace (Nástroje pro vývojáře → Stavy).
+# Karta se učí typickou odchylku předpovědi z hodinových statistik energy_today; senzory Open-Meteo statistiky nemají
+# (třída energy nepovoluje measurement). Pro energy_today (a podle chuti ostatní dny) použijte šablonové senzory
+# sensor.solar_forecast_stat_today … z examples/statistiky_predpoved.yaml.
+forecast:
+  energy_today: sensor.solar_forecast_energy_production_today   # odhad výroby dnes (kWh)
+  energy_tomorrow: sensor.solar_forecast_energy_production_tomorrow  # odhad výroby zítra (kWh)
+  energy_day_2: sensor.solar_forecast_energy_production_d2      # odhad za 2 dny (kWh)
+  energy_day_3: sensor.solar_forecast_energy_production_d3      # odhad za 3 dny (kWh)
+  energy_day_4: sensor.solar_forecast_energy_production_d4      # odhad za 4 dny (kWh)
+  weather: weather.forecast_domov                       # entita počasí (weather.…), z ní je ikona a popis dne; název ověřte ve Stavech (filtr weather.)
+  default_range: 7d                                     # s jakým obdobím se otevře Historie slunce: 7d nebo 30d (poslední volba se pamatuje)
+  good_power: 2000                                      # W slunce, od kterého je hodina silná (plná žlutá v pětidenním pruhu, okno)
+  good_day: 10                                          # kWh za den, od kterých je den dobrý (Historie)
+  learn_days: 14                                        # dní, z kterých se učí křivka „možné“ a typická odchylka předpovědi
+  possible_percentile: 90                               # % percentil dní, který dává „možné“ v dané hodině
+  typical_deviation: 20                                 # % odchylka předpovědi, než karta uvidí dost dní
+  strip_from: 6                                         # h začátek hodinových pruhů
+  strip_to: 17                                          # h konec hodinových pruhů (tato hodina je poslední blok)
+  evening_hour: 22                                      # h, pro kterou se odhaduje večerní nabití baterie
+  morning_hour: 6                                       # h, kterou končí noc (baterie v tu hodinu)
+  car_start_soc: 50                                     # % baterie, od které se v odhadu večera pustí wallbox
+  car_stop_soc: 30                                      # % baterie, při které se wallbox v odhadu zastaví
+  car_min_sun: 2000                                     # W slunce, od kterého se wallbox v odhadu pustí
+  efficiency: 95                                        # % účinnost baterie v jednom směru
+
+# ------------------------------------------------ dnešní součty (jen v popupech, kWh)
+# Čítače, které se o půlnoci vynulují. Ze střídačových čítačů je udělá utility_meter,
+# viz examples/denni_soucty.yaml. Bez entity ukáže popup u příslušného řádku „––“.
+# Čítač energie auta (wallbox) a bojleru (AZ Router) v obrazu entit není.
+daily:
+  pv_generation: sensor.energie_fve_dnes                # vyrobeno (kWh)
+  battery_charge: sensor.energie_baterie_nabito_dnes    # nabito do baterie (kWh)
+  battery_discharge: sensor.energie_baterie_vybito_dnes # vybito z baterie (kWh)
+  grid_import: sensor.energie_sit_odber_dnes            # odebráno ze sítě (kWh)
+  grid_export: sensor.energie_sit_dodavka_dnes          # dodáno do sítě (kWh)
+  car: null                                             # nabito do auta (kWh), bez čítače prázdné
+  boiler: null                                          # ohřev bojleru (kWh), bez čítače prázdné
+
+# ------------------------------------------------------- toky: prahy a kreslení
+flows:
+  idle_threshold: 15                                    # W pod tím se tok bere jako žádný (platí i pro věty o stavu a pro popup Dům)
+  kw_from: 1000                                         # W od tohoto se všechny výkony ukazují v kW
+  decimals: auto                                        # desetinná místa kW: auto = aspoň 3 číslice (0,13 · 1,36 · 6,43 · 11,3 kW), 1 (6,8 kW) nebo 2 (6,81 kW)
+  export_notice: 300                                    # W přetoků do sítě, od kterých je to „přebytek“
+  source_min_share: 15                                  # % podíl zdroje, od kterého se ve větě jmenuje
+  grid_deviation_share: 50                              # % podíl sítě, nad kterým je to odchylka (oranžová)
+  band_max_px_per_kw: 14                                # px tloušťka pásu při 1 kW ve Sankey (silnější tok je tlustší o odmocninu výkonu)
+  band_min_px: 1.6                                      # px nejtenčí pás
+
+# ---------------------------------------- stupnice dlaždic (plná síla odstínu a záře)
+scale:
+  sun: 10000                                            # W
+  battery: 5000                                         # W
+  grid: 10000                                           # W
+  house: 10000                                          # W
+  car: 11100                                            # W
+  boiler: 4000                                          # W
+
+# ------------------------------------------------------------------------- vzhled
+ui:
+  revert_after: 6                                       # s po té se zvolená hodnota vrátí na skutečný stav, když ji HA nepotvrdí
+  hold_ms: 550                                          # ms podržení, které přepne chráněný ovladač (Mísení, Boost, Přetoky | Boost)
+  double_tap_ms: 400                                    # ms mezi dvěma klepnutími dvojklepnutí
+  hint_seconds: 3                                       # s, po která zůstane nápověda „Podržte nebo klepněte dvakrát.“
+colors:
+  sun: '#FFD60A'                                        # slunce
+  battery: '#30D158'                                    # baterie
+  grid: '#3D8BFF'                                       # síť
+  house: '#BF5AF2'                                      # dům
+  car: '#40D0E6'                                        # auto
+  boiler: '#FF6F59'                                     # bojler
+  discharge: '#64D2FF'                                  # vybíjení v grafech baterie (nabíjení má barvu baterie)
+  accent: '#0A84FF'                                     # přepínače, slider, zvýraznění
+  warning: '#FF9230'                                    # odchylka, upozornění, boost
+  neutral: '#8E8E93'                                    # vypnuté ikony a šedé texty
+  cold: '#64D2FF'                                       # studená půlka kapky mísení vody
+  hot: '#FF9F0A'                                        # teplá půlka kapky mísení vody
+  temp_scale:                                           # barva výplně obloukových měřičů podle teploty (°C, rostoucí)
+    - temp: 20
+      color: '#0A84FF'
+    - temp: 32
+      color: '#5AC8FA'
+    - temp: 44
+      color: '#FFD60A'
+    - temp: 58
+      color: '#FF9F0A'
+    - temp: 85
+      color: '#FF453A'

@@ -1,0 +1,92 @@
+name: Testy a vydání
+
+# Každý push: typy, jednotkové testy a testy v prohlížeči (Chromium a WebKit, jádro Safari a aplikace HA na iPhonu).
+# Push do main navíc vydá verzi z package.json (soubor ha-dashboards.js v GitHub Release).
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  kontrola:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx vitest run
+      - name: Změněný kód musí mít novou verzi
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          if git rev-parse -q --verify "refs/tags/$V" >/dev/null && ! git diff --quiet "$V" -- src package-lock.json vite.config.ts; then
+            echo "::error::Kód se od $V změnil. Zvyš version v package.json (npm version --no-git-tag-version patch)."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/ha-dashboards.js
+
+  test:
+    needs: kontrola
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        part: [core, klima, energie, dum]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.part }}-${{ matrix.browser }}
+        env:
+          CI: "1"
+          PW_WEBKIT: ${{ matrix.browser == 'webkit' && '1' || '' }}
+
+  vydani:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Vydat verzi, pokud ještě vydaná není
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          if gh release view "$V" >/dev/null 2>&1; then
+            echo "$V už je vydaná, není co vydat."
+          else
+            gh release create "$V" dist/ha-dashboards.js --target "$GITHUB_SHA" --title "$V" --notes "$(git log -1 --format=%s)"
+          fi
