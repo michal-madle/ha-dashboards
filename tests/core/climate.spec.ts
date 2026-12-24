@@ -123,7 +123,7 @@ test("klimatizace: síla větru a směr proudění z atributů entity; odkaz na 
 test("topení: Ručně platí má 30 min", async ({ page }) => {
   await open(page, "system=heating&selected=climate.b");
   await expect(page.locator("hdk-segmented").nth(1).getByRole("radio")).toHaveText(["Do plánu", "30 min", "1 h", "3 h", "Trvale"]);
-  // A short label keeps the control at its usual height (k „Do změny plánu“ na třech řádcích: „Q237 … 2 ano“).
+  // A short label keeps the control at its usual height.
   expect(await page.locator("hdk-segmented").nth(1).locator(".track").evaluate((el) => el.getBoundingClientRect().height)).toBeLessThanOrEqual(50);
 });
 

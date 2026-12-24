@@ -32,7 +32,7 @@ test.describe("fronta a co běží", () => {
     await expect(rows.nth(0)).toContainText("Žaluzie nedostupná");
     await expect(rows.nth(1)).toContainText("Okno Ložnice");
     await expect(rows.nth(1)).toContainText("Baterie 8 % · CR2032");
-    // Žaluzie, která se pohnula a nedojela: kam měla dojet, ne čísla („Q219 A“).
+    // Žaluzie, která se pohnula a nedojela: kam měla dojet, ne čísla.
     await update(page, { "sensor.dum_nesplnene_akce": { attributes: { polozky: [{ entita: "cover.maxik_zaluzie_maxik", akce: "poloha 0 %, lamely 0 %", duvod: "nedojela: poloha 40 %, lamely 30 %", cas: new Date().toISOString(), cil: { pos: "0", tilt: "0" } }] } } });
     await expect(rows.nth(0)).toContainText("Nedojela do Tma");
     await expect(rows.nth(0)).not.toContainText("40 %");
@@ -570,7 +570,7 @@ test.describe("ovládání", () => {
   test("Zdraví: „Vyžaduje pozornost“ jen při problému; řádek na část se shrnutím otevře list; aktualizace z celého Home Assistantu", async ({ page }) => {
     await open(page);
     const health = page.locator('[data-part="health"]');
-    // Slabá baterie je ve frontě, ve „Vyžaduje pozornost“ znovu ne („Q224 A“); Okno Maxík 15 % ve frontě není.
+    // Slabá baterie je ve frontě, ve „Vyžaduje pozornost“ znovu ne; Okno Maxík 15 % ve frontě není.
     await expect(health.locator('[data-row="attention"]').filter({ hasText: "Baterie 15 %" })).toHaveCount(1);
     await expect(health.locator('[data-row="attention"]').filter({ hasText: "Okno Ložnice" })).toHaveCount(0);
     await expect(health.locator('[data-health="batteries"]')).toContainText("Nejslabší Okno Ložnice 8 %");
@@ -586,7 +586,7 @@ test.describe("ovládání", () => {
     await page.locator("hdk-sheet .close").last().click();
     // Odpojené čidlo a vadný disk jdou nahoru.
     await update(page, { "binary_sensor.maxik_tado_ce_maxik_connection": { state: "off" }, "binary_sensor.madlovi_drive_2_exceeded_max_bad_sectors": { state: "on" }, "sensor.madlovi_volume_1_volume_used": { state: "91" } });
-    // Obsazení nad mezí 85 % („Q223 ano“).
+    // Obsazení nad mezí 85 %.
     await expect(health.locator('[data-row="attention"]').filter({ hasText: "NAS obsazeno" })).toHaveCount(1);
     await expect(health.locator('[data-row="attention"][data-entity="binary_sensor.maxik_tado_ce_maxik_connection"]')).toContainText("Tado Maxík");
     await expect(health.locator('[data-row="attention"][data-entity="binary_sensor.maxik_tado_ce_maxik_connection"]')).toContainText("Odpojeno");
@@ -618,7 +618,7 @@ test.describe("ovládání", () => {
     await page.getByRole("menuitem").first().click();
     expect((await calls(page)).at(-1)?.data?.klic).toBe("battery:sensor.obyvak_tado_ce_obyvak_battery_ru01");
     const health = page.locator('[data-part="health"]');
-    // Ve frontě už je, ve „Vyžaduje pozornost“ znovu ne („Q224 A“).
+    // Ve frontě už je, ve „Vyžaduje pozornost“ znovu ne.
     await expect(health.locator('[data-row="attention"]').filter({ hasText: "Tado Obývák termostat" })).toHaveCount(0);
     await expect(health.locator('[data-health="batteries"]')).toContainText("Nejslabší Tado Obývák termostat slabá");
     await update(page, { "sensor.obyvak_tado_ce_obyvak_battery_va01": { state: "Critical" } });

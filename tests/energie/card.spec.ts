@@ -716,7 +716,7 @@ test.describe("toky energie (CURRENT_SPEC.md, Karta Elektřina = Sankey)", () =>
       await page.locator('.tile[data-tile="car"]').click();
       await expect(popup(page, "Auto")).toContainText("––");
     });
-    await test.step("klepnutí na záhlaví: Dnes, každá hodnota s kWh a dvěma desetinnými místy (Q210), Zdroje a Spotřeba; Dům je zbytek; bez čítačů auta a bojleru „––“", async () => {
+    await test.step("klepnutí na záhlaví: Dnes, každá hodnota s kWh a dvěma desetinnými místy, Zdroje a Spotřeba; Dům je zbytek; bez čítačů auta a bojleru „––“", async () => {
       await open(page, "day", 393, 852, "dark", "cs", "&stats=none");
       await page.locator("#h-el .title-btn").click();
       const day = popup(page, /Dnes/);
@@ -858,7 +858,7 @@ test.describe("dům (CURRENT_SPEC.md, Dům: popup a detail)", () => {
       await expect(detail.locator(".house-micro-legend span")).toHaveCount(7);
       // Nine colours of the palette: the seven appliances of the group each have their own.
       expect(new Set(await detail.locator(".house-micro-legend i").evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor))).size).toBe(7);
-      // Sdílené s Baterií a Sluncem (Q18): the track of the control of the detail is visible in the dark mode, the unit stays "kWh" in the caption.
+      // Sdílené s Baterií a Sluncem: the track of the control of the detail is visible in the dark mode, the unit stays "kWh" in the caption.
       expect(await detail.locator("hdk-segmented").first().evaluate((el) => getComputedStyle(el).getPropertyValue("--hdk-track").trim())).toBe("#2c2c2e");
       await detail.getByRole("radio", { name: "Historie" }).click();
       await expect(detail.locator(".bat-chart")).toBeVisible();
@@ -867,7 +867,7 @@ test.describe("dům (CURRENT_SPEC.md, Dům: popup a detail)", () => {
       await expect(detail.locator(".bat-chart line.cursor")).toHaveCount(0);
       await expect(detail.locator(".house-panel-head")).toContainText("Dnes");
       await expect(detail.locator(".house-panel-head")).toContainText("Celkem");
-      // The unit of the caption is "kWh", not "KWH" (Q18).
+      // The unit of the caption is "kWh", not "KWH".
       expect(await detail.locator(".bat-cap .unit").first().evaluate((el) => getComputedStyle(el).textTransform)).toBe("none");
       const whole = await detail.locator(".house-panel-row b").allInnerTexts();
       const kwh = whole.slice(0, -1).map((text) => Number(text.replace(/\s?kWh/, "").replace(",", ".").replace(/\s/g, "")));
@@ -909,7 +909,7 @@ test.describe("dům (CURRENT_SPEC.md, Dům: popup a detail)", () => {
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog", { name: "Detail domu" })).toHaveCount(0);
     });
-    await test.step("Dnes je jedno číslo: Celkem v panelu Historie 1 den je Dnes spotřebováno z popupu; tlačítko Detail bez okraje prohlížeče (Q18)", async () => {
+    await test.step("Dnes je jedno číslo: Celkem v panelu Historie 1 den je Dnes spotřebováno z popupu; tlačítko Detail bez okraje prohlížeče", async () => {
       await open(page, "full", 393, 852, "dark", "cs", "&appliances=1");
       // Dnes z popupu musí být nad součtem spotřebičů z hodinových statistik (Celkem je aspoň součet částí). Ten
       // s denní dobou roste (večer přes 80 kWh), proto vysoká výroba dnes, aby test nezávisel na hodině spuštění.
@@ -928,7 +928,7 @@ test.describe("dům (CURRENT_SPEC.md, Dům: popup a detail)", () => {
       await expect(detail.locator(".house-panel-head")).toContainText("Dnes");
       expect((await detail.locator(".house-panel-head b").innerText()).replace(/\s+/g, " ").replace("Celkem", "").trim()).toBe(popupToday);
     });
-    await test.step("paleta devíti barev: devět různých barev, každá aspoň 3 : 1 na kartě v tmavém i světlém režimu; stopa segmentů v detailu ve světlém režimu #e3e3e8 (Q18)", async () => {
+    await test.step("paleta devíti barev: devět různých barev, každá aspoň 3 : 1 na kartě v tmavém i světlém režimu; stopa segmentů v detailu ve světlém režimu #e3e3e8", async () => {
       const config = example();
       for (const theme of ["dark", "light"] as const) {
         await open(page, "full", 393, 852, theme, "cs", "&appliances=1");
@@ -990,7 +990,7 @@ test.describe("dům (CURRENT_SPEC.md, Dům: popup a detail)", () => {
       await expect(detail.locator(".house-panel-row").filter({ hasText: "Kuchyně" })).toContainText("kWh");
       await expect(detail.locator(".house-panel-row").filter({ hasText: "Kuchyně" })).not.toContainText("––");
       await expect(detail.locator(".house-panel-row").filter({ hasText: "Ostatní" })).not.toContainText("––");
-      // The row of the group in the detail of today keeps the rule "Q11": the sum counts only when every appliance is known.
+      // The row of the group in the detail of today keeps the rule: the sum counts only when every appliance is known.
       await detail.getByRole("radio", { name: "Dnes" }).click();
       await expect(detail.getByRole("button", { name: /Kuchyně/ })).toContainText("––");
     });
@@ -1140,7 +1140,7 @@ test.describe("karty auto a teplá voda (CURRENT_SPEC.md, Auto, Wallbox, Bojler,
     });
     await test.step("Nastavení nabíjení: jeden řádek ve všech režimech (v Přetokách jen rozjezd), posuvníky po rozbalení; pod nabitím cíl a čas jen při nabíjení", async () => {
       await open(page, "full");
-      // In Přetoky only the start of the AZ Router from the surplus, in total kW (Q305): 1100 W per phase = 3,3 kW.
+      // In Přetoky only the start of the AZ Router from the surplus, in total kW: 1100 W per phase = 3,3 kW.
       await expect(page.locator(".charge-settings .rowbtn-value")).toHaveText("rozjezd 3,3 kW");
       await page.locator(".charge-settings .rowbtn").click();
       const start = page.locator('hdk-slider[label="Přetok, od kterého AZ Router rozjede nabíjení"]');
@@ -1238,7 +1238,7 @@ test.describe("karty auto a teplá voda (CURRENT_SPEC.md, Auto, Wallbox, Bojler,
       await page.keyboard.press("Escape");
       await expect(page.locator("hdk-sheet")).toHaveCount(0);
     });
-    await test.step("časová osa dne (Q298 varianta 2): Boost, konec s důvodem a nabitím, teď a dál; spojené změny v jednom řádku", async () => {
+    await test.step("časová osa dne: Boost, konec s důvodem a nabitím, teď a dál; spojené změny v jednom řádku", async () => {
       await open(page, "full");
       // @ts-expect-error test hook
       await page.evaluate(() => (window.__test.carDay = true));
@@ -1268,7 +1268,7 @@ test.describe("karty auto a teplá voda (CURRENT_SPEC.md, Auto, Wallbox, Bojler,
       await update(page, { "input_number.nabijeni_auta_cil_boost": "100.0" });
       await expect(page.locator("hdk-sheet .car-info")).toContainText("Boost skončí, až auto přestane brát. Pak se vrátí předchozí režim, po odpojení auta Auto.");
     });
-    await test.step("topení v autě ze sítě nad cílem Auto: dál není „nic“, konec přijde s topením (Q19)", async () => {
+    await test.step("topení v autě ze sítě nad cílem Auto: dál není „nic“, konec přijde s topením", async () => {
       await open(page, "full");
       const step = (state: string, topeni_boost: boolean) => update(page, { "input_select.nabijeni_auta_rezim": "Auto", "input_number.nabijeni_auta_cil_auto": "75.0",
         "sensor.nabijeni_auta_krok": { state, attributes: { posledni_konec: "", zimni_boost: topeni_boost, topeni_boost } } });
@@ -1296,7 +1296,7 @@ test.describe("karty auto a teplá voda (CURRENT_SPEC.md, Auto, Wallbox, Bojler,
       await step("ceka_rezervu", false);
       await expect(info).toContainText("Dům zapne nabíjení sám, až bude baterie domu na rezervě, nejpozději v nastavený čas.");
     });
-    await test.step("zvolený segment: tmavě šedý #636366 s bílým popiskem, světle bílý s černým (Q289)", async () => {
+    await test.step("zvolený segment: tmavě šedý #636366 s bílým popiskem, světle bílý s černým", async () => {
       const colors = async () => page.evaluate(() => {
         const seg = document.querySelector("ha-energie-dashboard")!.shadowRoot!.querySelector("hdk-segmented")!.shadowRoot!;
         return [getComputedStyle(seg.querySelector(".thumb")!).backgroundColor, getComputedStyle(seg.querySelector('button[aria-checked="true"]')!).color];
@@ -1469,7 +1469,7 @@ test.describe("rozložení (CURRENT_SPEC.md, Mobil)", () => {
           );
           const rows = [...root.querySelectorAll<HTMLElement>(".row, .rowbtn")].map((row) => row.getBoundingClientRect().height);
           const sources = [...root.querySelectorAll<HTMLElement>(".source")].map((el) => ({ over: el.scrollWidth > el.clientWidth + 0.5 ? `.source „${(el.textContent ?? "").trim().slice(0, 40)}“ ${el.scrollWidth} > ${el.clientWidth} px` : "", right: el.getBoundingClientRect().right }));
-          // Every option of a switch fits its button ("Manual" in the tank on 320 px did not, Q118): "" = in order.
+          // Every option of a switch fits its button ("Manual" in the tank on 320 px did not): "" = in order.
           const segText = [...root.querySelectorAll<HTMLElement>("hdk-segmented")].flatMap((host) =>
             [...(host.shadowRoot?.querySelectorAll<HTMLElement>("button") ?? [])].map((button) => {
               const range = document.createRange();
@@ -1479,7 +1479,7 @@ test.describe("rozložení (CURRENT_SPEC.md, Mobil)", () => {
               return text > room + 0.5 ? `„${(button.textContent ?? "").trim()}“ ${text.toFixed(1)} > ${room.toFixed(1)} px` : "";
             }),
           ).filter(Boolean);
-          // The value of a row never runs into its chevron ("· Boost 55 °C" in en on 320 px did, Q118): "" = in order.
+          // The value of a row never runs into its chevron ("· Boost 55 °C" in en on 320 px did): "" = in order.
           const valueOver = [...root.querySelectorAll<HTMLElement>(".rowbtn")].map((button) => {
             const value = button.querySelector<HTMLElement>(".rowbtn-value");
             const chevron = button.querySelector<SVGElement>(".chevron");
@@ -2087,7 +2087,7 @@ test.describe("jazyky (CURRENT_SPEC.md, Jazyky)", () => {
               return range.getBoundingClientRect().width > button.getBoundingClientRect().width + 0.5 ? `„${(button.textContent ?? "").trim()}“` : "";
             }),
           ).filter(Boolean);
-          // The value of a row never runs into its chevron ("· Boost 55 °C" in en on 320 px did, Q118): "" = in order.
+          // The value of a row never runs into its chevron ("· Boost 55 °C" in en on 320 px did): "" = in order.
           const valueOver = [...root.querySelectorAll<HTMLElement>(".rowbtn")].map((button) => {
             const value = button.querySelector<HTMLElement>(".rowbtn-value");
             const chevron = button.querySelector<SVGElement>(".chevron");
@@ -2122,7 +2122,7 @@ test.describe("jazyky (CURRENT_SPEC.md, Jazyky)", () => {
               return range.getBoundingClientRect().width > button.getBoundingClientRect().width + 0.5 ? `„${(button.textContent ?? "").trim()}“` : "";
             }),
           ).filter(Boolean);
-          // The value of a row never runs into its chevron ("· Boost 55 °C" in en on 320 px did, Q118): "" = in order.
+          // The value of a row never runs into its chevron ("· Boost 55 °C" in en on 320 px did): "" = in order.
           const valueOver = [...root.querySelectorAll<HTMLElement>(".rowbtn")].map((button) => {
             const value = button.querySelector<HTMLElement>(".rowbtn-value");
             const chevron = button.querySelector<SVGElement>(".chevron");

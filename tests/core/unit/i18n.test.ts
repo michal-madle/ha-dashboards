@@ -65,7 +65,7 @@ describe("texty a formáty", () => {
 });
 
 describe("doba", () => {
-  it("< 1 min, minuty, hodiny a minuty, dny a hodiny; nejvýš dvě jednotky, nulová druhá chybí (Q370)", () => {
+  it("< 1 min, minuty, hodiny a minuty, dny a hodiny; nejvýš dvě jednotky, nulová druhá chybí", () => {
     expect(formatDuration(0)).toBe("< 1 min");
     expect(formatDuration(0.9)).toBe("< 1 min");
     expect(formatDuration(-5)).toBe("< 1 min");

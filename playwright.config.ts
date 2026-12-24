@@ -11,6 +11,7 @@ const reuseExistingServer = !process.env.CI && !process.env.CARD_BUNDLE;
 
 export default defineConfig({
   fullyParallel: true,
+  timeout: 60_000, // the long step tests need more than 30 s in WebKit on GitHub
   reporter: [["list"]],
   projects: Object.entries(browsers).flatMap(([browser, device]) => [
     {
