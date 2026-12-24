@@ -13,7 +13,7 @@ const secondsAgo = (minutes) => (Date.now() - minutes * 60000) / 1000;
 /** The rows of the recorder (`history/history_during_period`, minimal response) by entity. */
 const history = {};
 const entity = (state, attributes = {}, minutes = 600) => ({ state, attributes, last_changed: ago(minutes), last_updated: ago(minutes) });
-// The attributes the climate entities have in Home Assistant (ha-config/ha/entities.json): Tado CE and Samsung SmartThings.
+// The attributes the climate entities have in Home Assistant (ha-config, větev data, ha/entities.json): Tado CE and Samsung SmartThings.
 const TADO = { min_temp: 5, max_temp: 25, target_temp_step: 0.5, hvac_modes: ["heat", "off", "auto"], preset_modes: ["home", "away"], current_temperature: 21.6 };
 const AC = { min_temp: 16, max_temp: 30, hvac_modes: ["off", "cool", "dry", "fan_only", "auto", "heat"], preset_modes: ["none", "sleep", "quiet", "smart", "boost", "wind_free", "wind_free_sleep"], fan_modes: ["auto", "low", "medium", "high", "turbo"], swing_modes: ["off", "both", "vertical", "horizontal"], fan_mode: "auto", swing_mode: "off", current_temperature: 23.4 };
 const tado = (state, attributes) => entity(state, { ...TADO, ...attributes });
@@ -44,7 +44,7 @@ for (const room of config.heating.rooms) states[room.entity] = tado("auto", { te
 for (const room of config.cooling.rooms) states[room.entity] = ac("off", { temperature: 22 });
 for (const group of config.devices ?? []) for (const item of group.entities) states[item.entity] = entity(item.entity.startsWith("vacuum.") ? "docked" : "off");
 states["switch.kuchyne_osvetleni_kuchyne"] = entity("on");
-// The lamp and the vacuums with the attributes they have in Home Assistant (xiaomi_miot; ha-config/ha/entities.json).
+// The lamp and the vacuums with the attributes they have in Home Assistant (xiaomi_miot; ha-config, větev data, ha/entities.json).
 states["light.yeelink_bslamp2_cd35_light"] = entity("off", { supported_color_modes: ["color_temp", "hs"], min_color_temp_kelvin: 1700, max_color_temp_kelvin: 6500, friendly_name: "Mi Bedside Lamp 2 Light" });
 states["input_number.lampa_pracovna_jas_po_zapnuti"] = entity("40", { min: 0, max: 100, step: 5 });
 const VACUUM = { fan_speed_list: ["Silent", "Basic", "Strong", "Full Speed"], fan_speed: "Basic", battery_level: 100, clean_area: 42, clean_time: 38 };

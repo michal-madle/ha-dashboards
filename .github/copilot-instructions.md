@@ -4,7 +4,7 @@ Three Home Assistant Lovelace cards (Klima, Energie, Dům) built into one ES mod
 
 ## Sources of truth
 
-- `CURRENT_SPEC.md` (private repository `ha-config`: `kit/` for `src/core`, `klima/`, `energie/`, `dum/`) defines the behaviour. `ENTITY_MAP.md` there lists the confirmed entities with unit and sign. When code and spec disagree, the spec wins.
+- `CURRENT_SPEC.md` (private repository `ha-config`: `core/` for `src/core`, `klima/`, `energie/`, `dum/`) defines the behaviour. `ENTITY_MAP.md` there lists the confirmed entities with unit and sign. When code and spec disagree, the spec wins.
 - Never invent entity IDs, attributes, units, signs, state values or Home Assistant behaviour. What is not confirmed is a question for the user.
 - `examples/<card>.yaml` contains every setting with its default; the tests check it.
 
