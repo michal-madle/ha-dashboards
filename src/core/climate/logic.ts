@@ -62,6 +62,25 @@ export function numberOf(value: unknown): number | undefined {
   return typeof number === "number" && Number.isFinite(number) ? number : undefined;
 }
 
+/** One preset under the names of the integrations: Samsung SmartThings first, then LocalThings (the codes of the unit itself). */
+const PRESET_NAMES: Record<string, string[]> = {
+  wind_free: ["wind_free", "nano"],
+  wind_free_sleep: ["wind_free_sleep", "nanosleep"],
+  sleep: ["sleep"],
+  boost: ["boost", "speed"],
+};
+
+/** The preset of an air conditioner by one name for every integration ("nano" is "wind_free"); an unknown one stays as it is. */
+export function presetKind(preset: unknown): string {
+  const name = typeof preset === "string" ? preset.toLowerCase() : "";
+  return Object.keys(PRESET_NAMES).find((kind) => PRESET_NAMES[kind].includes(name)) ?? name;
+}
+
+/** The name under which this entity offers the preset; undefined when it does not. */
+function presetName(entity: HassEntity | undefined, kind: "wind_free" | "sleep"): string | undefined {
+  return list(entity?.attributes.preset_modes).find((name) => presetKind(name) === kind);
+}
+
 /** The mode of one room now; undefined when the entity is missing or says nothing usable. */
 export function modeOf(system: ClimateSystem, entity: HassEntity | undefined): ClimateMode | undefined {
   const state = entity?.state;
@@ -76,7 +95,7 @@ export function modeOf(system: ClimateSystem, entity: HassEntity | undefined): C
     }
     return undefined;
   }
-  const preset = String(entity.attributes.preset_mode ?? "");
+  const preset = presetKind(entity.attributes.preset_mode);
   if (state === "off") return "off";
   if (state === "cool" && preset === "wind_free") return "wind_free";
   if (preset === "sleep") return "sleep";
@@ -126,10 +145,9 @@ export function range(system: ClimateSystem, entity: HassEntity | undefined): { 
 /** The cooling modes one entity offers: its `hvac_modes`, WindFree and Spánek only with their preset. */
 export function offeredCooling(entity: HassEntity | undefined): CoolingMode[] {
   const hvac = list(entity?.attributes.hvac_modes);
-  const presets = list(entity?.attributes.preset_modes);
   return COOLING_MODES.filter((mode) => {
-    if (mode === "wind_free") return hvac.includes("cool") && presets.includes("wind_free");
-    if (mode === "sleep") return presets.includes("sleep");
+    if (mode === "wind_free") return hvac.includes("cool") && presetName(entity, "wind_free") !== undefined;
+    if (mode === "sleep") return presetName(entity, "sleep") !== undefined;
     if (mode === "auto") return hvac.includes("auto") || hvac.includes("heat_cool");
     return hvac.includes(mode);
   });
@@ -198,17 +216,17 @@ export function coolingCalls(entityId: EntityId, entity: HassEntity | undefined,
   const target = { entity_id: entityId };
   const hvac = list(entity?.attributes.hvac_modes);
   const presets = list(entity?.attributes.preset_modes);
-  const preset = String(entity?.attributes.preset_mode ?? "");
+  const preset = presetKind(entity?.attributes.preset_mode);
   const mode = draft.mode as CoolingMode | undefined;
   if (mode !== undefined) {
     const setMode = (hvac_mode: string) => calls.push({ domain: "climate", service: "set_hvac_mode", data: { ...target, hvac_mode } });
     const setPreset = (preset_mode: string) => calls.push({ domain: "climate", service: "set_preset_mode", data: { ...target, preset_mode } });
     if (mode === "wind_free") {
       setMode("cool");
-      setPreset("wind_free");
+      setPreset(presetName(entity, "wind_free") ?? "wind_free");
     } else if (mode === "sleep") {
       if (entity?.state === "off" || noValue(entity?.state)) setMode("cool");
-      setPreset("sleep");
+      setPreset(presetName(entity, "sleep") ?? "sleep");
     } else {
       setMode(mode === "auto" ? (hvac.includes("auto") ? "auto" : "heat_cool") : mode);
       // Chlazení and the other modes leave a preset of WindFree or Spánek.

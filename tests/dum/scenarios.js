@@ -13,9 +13,9 @@ const secondsAgo = (minutes) => (Date.now() - minutes * 60000) / 1000;
 /** The rows of the recorder (`history/history_during_period`, minimal response) by entity. */
 const history = {};
 const entity = (state, attributes = {}, minutes = 600) => ({ state, attributes, last_changed: ago(minutes), last_updated: ago(minutes) });
-// The attributes the climate entities have in Home Assistant (ha-config, větev data, ha/entities.json): Tado CE and Samsung SmartThings.
+// The attributes the climate entities have in Home Assistant (ha-config, větev data, ha/entities.json): Tado CE and LocalThings (Samsung, WindFree is "nano").
 const TADO = { min_temp: 5, max_temp: 25, target_temp_step: 0.5, hvac_modes: ["heat", "off", "auto"], preset_modes: ["home", "away"], current_temperature: 21.6 };
-const AC = { min_temp: 16, max_temp: 30, hvac_modes: ["off", "cool", "dry", "fan_only", "auto", "heat"], preset_modes: ["none", "sleep", "quiet", "smart", "boost", "wind_free", "wind_free_sleep"], fan_modes: ["auto", "low", "medium", "high", "turbo"], swing_modes: ["off", "both", "vertical", "horizontal"], fan_mode: "auto", swing_mode: "off", current_temperature: 23.4 };
+const AC = { min_temp: 16, max_temp: 30, hvac_modes: ["off", "cool", "dry", "fan_only", "auto", "heat"], preset_modes: ["none", "sleep", "quiet", "smart", "speed", "nano", "nanosleep"], fan_modes: ["auto", "low", "medium", "high", "turbo"], swing_modes: ["off", "both", "vertical", "horizontal"], fan_mode: "auto", swing_mode: "off", current_temperature: 23.4 };
 const tado = (state, attributes) => entity(state, { ...TADO, ...attributes });
 const ac = (state, attributes) => entity(state, { ...AC, preset_mode: "none", ...attributes });
 
@@ -27,8 +27,7 @@ for (const battery of config.batteries) {
   states[battery.type] = entity("CR2032");
 }
 for (const filter of config.filters) {
-  states[filter.hours] = entity("120.4");
-  states[filter.threshold] = entity("300");
+  states[filter.state] = entity("normal");
 }
 for (const item of config.laundry) states[item.entity] = entity("off");
 for (const item of config.leaks ?? []) states[item.entity] = entity("off");
@@ -90,7 +89,7 @@ if (scenario === "summer") {
   states["input_select.house_mode"] = entity("Léto");
   states["cover.loznice_zaluzie_loznice"] = entity("open", { current_position: 100, current_tilt_position: 100 });
   states["climate.obyvak_ac_obyvak"] = ac("cool", { temperature: 22, preset_mode: "none" });
-  states["climate.loznice_ac_loznice"] = ac("cool", { temperature: 24, preset_mode: "wind_free" });
+  states["climate.loznice_ac_loznice"] = ac("cool", { temperature: 24, preset_mode: "nano" });
   states["climate.maxik_ac_maxik"] = entity("unavailable");
 }
 if (scenario === "day") {

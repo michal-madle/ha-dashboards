@@ -27,13 +27,13 @@ export interface Battery {
   type?: string;
 }
 
-/** An air conditioner whose filter is counted (CURRENT_SPEC.md, úkoly ve frontě). */
+/** The filter of an air conditioner (CURRENT_SPEC.md, Potřebuje tebe). */
 export interface Filter {
   name: LocalizedText;
-  /** input_number: hours of running since the filter was cleaned. */
-  hours: string;
-  /** select: the threshold of the air conditioner in hours ("180", "300" …). */
-  threshold: string;
+  /** sensor of the air conditioner: "wash" or "replace" is a task, anything else is not. */
+  state: string;
+  /** button of the air conditioner that starts the counting again after cleaning. */
+  reset: string;
 }
 
 /** Maintenance of an appliance after a number of cycles (CURRENT_SPEC.md, úkoly ve frontě). */

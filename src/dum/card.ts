@@ -1,7 +1,7 @@
 import { LitElement, html, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
 import type { PropertyValues, TemplateResult } from "lit";
-import { modeOf } from "../core/climate";
+import { modeOf, presetKind } from "../core/climate";
 import { pickText } from "../core/config";
 import type { LocalizedText } from "../core/config";
 import { hintStyles } from "../core/controls";
@@ -641,7 +641,7 @@ export class HaDumDashboard extends LitElement {
     const failed = this.failed(config);
     const snoozed = this.snoozed(config);
     const low = config.batteries.filter((battery) => this.batteryWeak(battery) && !snoozed.has(`battery:${battery.low}`));
-    const dirty = this.dirtyFilters(config).filter(({ filter }) => !snoozed.has(`filter:${filter.hours}`));
+    const dirty = this.dirtyFilters(config).filter(({ filter }) => !snoozed.has(`filter:${filter.state}`));
     // Laundry cannot wait a week: only „Hotovo“, no „Odložit“.
     const waiting = config.laundry.filter((item) => readText(this.hass, item.entity) === "on");
     // Maintenance after its number of cycles; a counter without a value is no task.
@@ -706,17 +706,14 @@ export class HaDumDashboard extends LitElement {
           ${this.snoozeButton(config, `battery:${battery.low}`, i18n, this.name(battery.name))}
         </div>`;
       }),
-      ...dirty.map(({ filter, hours, threshold }) => {
-        const h = (value: number) => `${i18n.whole(Math.floor(value))} h`;
-        return html`<div class="row" data-row="filter">
-          <span class="mark">${ICON_FILTER}</span>
-          <span class="main">${this.name(filter.name)}<small>${joinedText(t.filter(h(hours), h(threshold)))}</small></span>
-          <span class="actions">
-            ${this.snoozeButton(config, `filter:${filter.hours}`, i18n, this.name(filter.name))}
-            ${this.iconButton(ICON_DONE, t.done, this.name(filter.name), () => this.call("input_number", "set_value", { entity_id: filter.hours, value: 0 }))}
-          </span>
-        </div>`;
-      }),
+      ...dirty.map(({ filter, replace }) => html`<div class="row" data-row="filter">
+        <span class="mark">${ICON_FILTER}</span>
+        <span class="main">${this.name(filter.name)}<small>${replace ? t.filterReplace : t.filter}</small></span>
+        <span class="actions">
+          ${this.snoozeButton(config, `filter:${filter.state}`, i18n, this.name(filter.name))}
+          ${this.iconButton(ICON_DONE, t.done, this.name(filter.name), () => this.call("button", "press", { entity_id: filter.reset }))}
+        </span>
+      </div>`),
       ...due.map(({ item, cycles }) => html`<div class="row" data-row="maintenance">
         <span class="mark">${ICON_MAINTENANCE}</span>
         <span class="main">${this.name(item.name)}<small>${joined([this.name(item.task), t.cycles(cycles, item.every)])}</small></span>
@@ -743,12 +740,11 @@ export class HaDumDashboard extends LitElement {
       </div>`;
   }
 
-  /** Air conditioners that ran at least their threshold since the filter was cleaned; a missing value is no task. */
-  private dirtyFilters(config: Settings): Array<{ filter: Settings["filters"][number]; hours: number; threshold: number }> {
+  /** Air conditioners that ask for their filter ("wash" or "replace"); any other or missing state is no task. */
+  private dirtyFilters(config: Settings): Array<{ filter: Settings["filters"][number]; replace: boolean }> {
     return config.filters.flatMap((filter) => {
-      const hours = readNumber(this.hass, filter.hours);
-      const threshold = readNumber(this.hass, filter.threshold);
-      return hours !== undefined && threshold !== undefined && threshold > 0 && hours >= threshold ? [{ filter, hours, threshold }] : [];
+      const state = readText(this.hass, filter.state);
+      return state === "wash" || state === "replace" ? [{ filter, replace: state === "replace" }] : [];
     });
   }
 
@@ -1409,7 +1405,7 @@ export class HaDumDashboard extends LitElement {
       <div class="tiles" data-part="cooling">
         ${config.cooling.rooms.map((room) => {
           const mode = readText(this.hass, room.entity);
-          const preset = String(entityState(this.hass, room.entity)?.attributes.preset_mode ?? "");
+          const preset = presetKind(entityState(this.hass, room.entity)?.attributes.preset_mode);
           const key = mode === "cool" && preset === "wind_free" ? "wind_free" : mode === "heat_cool" ? "auto" : (mode ?? "");
           const text = mode === undefined ? t.unavailable : mode === "off" ? t.off : [t.mode[key] ?? t.on, mode === "fan_only" ? "" : this.target(room.entity, i18n, false)].filter(Boolean).join(" · ");
           return this.openTile("cooling", room, text, mode === undefined || mode === "off" ? "off" : "on", mode === undefined);

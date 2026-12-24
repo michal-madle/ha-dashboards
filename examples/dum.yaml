@@ -57,22 +57,22 @@ batteries:
     low: sensor.mikulas_tado_ce_mikulas_battery
   - name: Tado Obývák hlavice
     low: sensor.obyvak_tado_ce_obyvak_battery_va01
-filters:                            # filtr klimatizace: hodiny od čištění proti prahu klimatizace; Hotovo je vynuluje
+filters:                            # filtr klimatizace: úkol při stavu wash nebo replace; Hotovo stiskne tlačítko vynulování
   - name: Klimatizace Ložnice
-    hours: input_number.loznice_ac_loznice_filtr_hodiny
-    threshold: select.loznice_ac_loznice_dust_filter_alarm_threshold
+    state: sensor.loznice_ac_loznice_stav_filtru
+    reset: button.loznice_ac_loznice_resetovat_vzduchovy_filtr
   - name: Klimatizace Pracovna
-    hours: input_number.pracovna_ac_pracovna_filtr_hodiny
-    threshold: select.pracovna_ac_pracovna_dust_filter_alarm_threshold
+    state: sensor.pracovna_ac_pracovna_stav_filtru
+    reset: button.pracovna_ac_pracovna_resetovat_vzduchovy_filtr
   - name: Klimatizace Maxík
-    hours: input_number.maxik_ac_maxik_filtr_hodiny
-    threshold: select.maxik_ac_maxik_dust_filter_alarm_threshold
+    state: sensor.maxik_ac_maxik_stav_filtru
+    reset: button.maxik_ac_maxik_resetovat_vzduchovy_filtr
   - name: Klimatizace Mikuláš
-    hours: input_number.mikulas_ac_mikulas_filtr_hodiny
-    threshold: select.mikulas_ac_mikulas_dust_filter_alarm_threshold
+    state: sensor.mikulas_ac_mikulas_stav_filtru
+    reset: button.mikulas_ac_mikulas_resetovat_vzduchovy_filtr
   - name: Klimatizace Obývák
-    hours: input_number.obyvak_ac_obyvak_filtr_hodiny
-    threshold: select.obyvak_ac_obyvak_dust_filter_alarm_threshold
+    state: sensor.obyvak_ac_obyvak_stav_filtru
+    reset: button.obyvak_ac_obyvak_resetovat_vzduchovy_filtr
 laundry:                            # prádlo čeká (input_boolean, yaml/packages/pradlo.yaml); Hotovo ho vypne
   - name:
       cs: Pračka

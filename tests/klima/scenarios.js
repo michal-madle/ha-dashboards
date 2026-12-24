@@ -120,9 +120,9 @@ config.rooms.forEach((room, index) => {
   states[heating.intensity] = state([20, 0, 60, 0, 90][index]);
   states[room.air_conditioner] = state("off", {
     hvac_modes: ["off", "cool", "dry", "fan_only", "auto", "heat"],
-    preset_modes: ["none", "sleep", "boost", "wind_free", "wind_free_sleep"],
+    preset_modes: ["none", "sleep", "speed", "nano", "nanosleep"],
     preset_mode: "none",
-    // As in Home Assistant (ha-config, větev data, ha/entities.json, Samsung SmartThings).
+    // As in Home Assistant (ha-config, větev data, ha/entities.json, LocalThings: WindFree is "nano").
     fan_modes: ["auto", "low", "medium", "high", "turbo"],
     swing_modes: ["off", "both", "vertical", "horizontal"],
     fan_mode: "auto",
@@ -144,8 +144,8 @@ if (scenario === "vent") {
 if (scenario === "summer") {
   const loznice = "climate.loznice_ac_loznice";
   const pracovna = "climate.pracovna_ac_pracovna";
-  states[loznice] = state("cool", { ...states[loznice].attributes, preset_mode: "wind_free_sleep", temperature: 22.5 });
-  states[pracovna] = state("cool", { ...states[pracovna].attributes, preset_mode: "wind_free" });
+  states[loznice] = state("cool", { ...states[loznice].attributes, preset_mode: "nanosleep", temperature: 22.5 });
+  states[pracovna] = state("cool", { ...states[pracovna].attributes, preset_mode: "nano" });
 }
 if (scenario === "alarm") {
   states["sensor.loznice_teplomer_loznice_carbon_dioxide"].state = "1640";

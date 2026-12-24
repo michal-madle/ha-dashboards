@@ -2601,7 +2601,7 @@ test.describe("popup Topení / Klimatizace (CURRENT_SPEC.md jádra, Popup Topen�
     await expect.poll(() => services(page)).toEqual(
       selected.flatMap((name) => [
         ["climate", "set_hvac_mode", { entity_id: ac(name), hvac_mode: "cool" }],
-        ["climate", "set_preset_mode", { entity_id: ac(name), preset_mode: "wind_free" }],
+        ["climate", "set_preset_mode", { entity_id: ac(name), preset_mode: "nano" }],
       ]),
     );
     const scripts = await hook<Array<{ sequence: Array<Record<string, unknown>> }>>(page, "scripts");

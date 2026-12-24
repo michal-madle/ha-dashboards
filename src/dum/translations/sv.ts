@@ -11,7 +11,8 @@ export const sv: typeof cs = {
   done: "Klart",
   battery: (level) => (level ? `Batteri ${level}` : "Svagt batteri"),
   batteryWord: { normal: "OK", low: "svagt", critical: "kritiskt" },
-  filter: (hours, threshold) => `Rengör filtret · ${hours} av ${threshold}`,
+  filter: "Rengör filtret",
+  filterReplace: "Byt filtret",
   laundry: (since) => (since ? `Tvätt väntar · sedan ${since}` : "Tvätt väntar"),
   /** A leak sensor reports water (the first row of „Potřebuje tebe“): "Únik vody · od 14:32". */
   leak: (since) => (since ? `Vattenläcka · sedan ${since}` : "Vattenläcka"),

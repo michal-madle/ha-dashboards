@@ -1,3 +1,4 @@
+import { presetKind } from "../core/climate";
 import { BOOST_TEMPERATURE, heatingKindOf } from "./heating-control";
 import type { I18n } from "./i18n";
 import type { ClimateMode, DashboardThresholds, HassEntity } from "./types";
@@ -95,7 +96,7 @@ export function climateView(entity: HassEntity | undefined, i18n: I18n): Climate
 
   if (entity && !isUnavailable(entity.state.toLowerCase())) {
     const state = entity.state.toLowerCase();
-    const preset = String(entity.attributes.preset_mode ?? "none").toLowerCase();
+    const preset = presetKind(entity.attributes.preset_mode ?? "none");
     if (state === "off") {
       mode = "off";
     } else if (state === "cool") {

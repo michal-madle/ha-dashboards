@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commonMode, coolingCalls, coolingStateAfter, delayedOff, heatingCalls, modeOf, offeredCooling, range, tapRoom, targets } from "../../../src/core/climate/logic";
+import { commonMode, coolingCalls, coolingStateAfter, delayedOff, heatingCalls, modeOf, offeredCooling, presetKind, range, tapRoom, targets } from "../../../src/core/climate/logic";
 import type { HassEntity, HomeAssistant } from "../../../src/core/types";
 
 // CURRENT_SPEC.md jádra, Popup Topení / Klimatizace.
@@ -110,6 +110,26 @@ describe("volání klimatizace", () => {
     expect(coolingCalls("climate.k", e("cool", ac), { temperature: 22.4 })).toEqual([{ domain: "climate", service: "set_temperature", data: { entity_id: "climate.k", temperature: 22 } }]);
     expect(coolingCalls("climate.k", e("cool", ac), { mode: "off", temperature: 22 }).map((call) => call.service)).toEqual(["set_hvac_mode"]);
     expect(coolingStateAfter(e("off", ac), { mode: "wind_free" })).toBe("cool");
+  });
+
+  it("WindFree a Spánek i pod názvy integrace LocalThings (nano, sleep); příkaz jde pod názvem entity", () => {
+    const local = { ...ac, preset_modes: ["none", "sleep", "speed", "nano", "nanosleep"] };
+    expect(presetKind("nano")).toBe("wind_free");
+    expect(presetKind("nanosleep")).toBe("wind_free_sleep");
+    expect(presetKind("speed")).toBe("boost");
+    expect(presetKind("quiet")).toBe("quiet");
+    expect(presetKind(undefined)).toBe("");
+    expect(modeOf("cooling", e("cool", { ...local, preset_mode: "nano" }))).toBe("wind_free");
+    expect(offeredCooling(e("off", local))).toContain("wind_free");
+    expect(offeredCooling(e("off", { ...ac, preset_modes: ["none", "nanosleep"] }))).not.toContain("wind_free");
+    expect(coolingCalls("climate.k", e("off", local), { mode: "wind_free" }).map((call) => call.data)).toEqual([
+      { entity_id: "climate.k", hvac_mode: "cool" },
+      { entity_id: "climate.k", preset_mode: "nano" },
+    ]);
+    expect(coolingCalls("climate.k", e("cool", { ...local, preset_mode: "nano" }), { mode: "cool" }).map((call) => call.data)).toEqual([
+      { entity_id: "climate.k", hvac_mode: "cool" },
+      { entity_id: "climate.k", preset_mode: "none" },
+    ]);
   });
 
   it("síla větru a směr proudění jen z toho, co entita nabízí", () => {

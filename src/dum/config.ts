@@ -96,12 +96,12 @@ function normalize(raw: unknown): Settings {
   });
   const filters = list(raw.filters, "filters").map((item, index): Filter => {
     const at = `filters[${index}]`;
-    if (!isRecord(item)) fail(`${at} must be a mapping with name, hours and threshold.`);
-    checkKeys(item, ["name", "hours", "threshold"], at);
+    if (!isRecord(item)) fail(`${at} must be a mapping with name, state and reset.`);
+    checkKeys(item, ["name", "state", "reset"], at);
     return {
       name: localizedText(item.name, `${at}.name`) ?? fail(`${at}.name is missing.`),
-      hours: entityId(item.hours, `${at}.hours`, { domain: "input_number" }) ?? fail(`${at}.hours is missing.`),
-      threshold: entityId(item.threshold, `${at}.threshold`, { domain: "select" }) ?? fail(`${at}.threshold is missing.`),
+      state: entityId(item.state, `${at}.state`, { domain: "sensor" }) ?? fail(`${at}.state is missing.`),
+      reset: entityId(item.reset, `${at}.reset`, { domain: "button" }) ?? fail(`${at}.reset is missing.`),
     };
   });
 
