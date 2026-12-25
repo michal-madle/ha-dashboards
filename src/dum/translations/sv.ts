@@ -107,7 +107,7 @@ export const sv: typeof cs = {
   planRests: "släckt",
   morningTomorrow: "Dra upp i morgon",
   morningToday: "Dra upp i dag",
-  morningUsual: "När du stiger upp, lediga dagar senast 9:30",
+  morningUsual: "När du stiger upp, lediga dagar 8:30",
   morningOnce: (usual) => `Bara en gång, sedan ”${usual}” igen`,
   manual: "Manuellt",
   manualCount: (count) => `${count} manuellt`,

@@ -742,6 +742,7 @@ test.describe("volba rána, plán a stránka s pruhem", () => {
     await expect(morning).toContainText("Až vstaneš");
     const options = morning.getByRole("radio");
     await expect(options).toHaveText(["Po probuzení", "9:30", "Ručně"]);
+    await expect(page.locator('[data-part="morning"] small')).toHaveText("Až vstaneš, o volnu v 8:30");
     await expect(options.nth(0)).toHaveAttribute("aria-checked", "true");
     await options.nth(1).click();
     expect((await calls(page)).at(-1)).toEqual({ domain: "input_select", service: "select_option", data: { entity_id: "input_select.zaluzie_rano", option: "9:30" } });

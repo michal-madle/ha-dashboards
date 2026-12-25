@@ -106,7 +106,7 @@ export const cs = {
   planRests: "nesvítí",
   morningTomorrow: "Zítra vytáhnout",
   morningToday: "Dnes vytáhnout",
-  morningUsual: "Až vstaneš, o volnu nejpozději v 9:30",
+  morningUsual: "Až vstaneš, o volnu v 8:30",
   morningOnce: (usual: string) => `Jen jednou, potom zase „${usual}“`,
   manual: "Ručně",
   manualCount: (count: number) => `${count} ručně`,

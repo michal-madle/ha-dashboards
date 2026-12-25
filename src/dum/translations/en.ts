@@ -107,7 +107,7 @@ export const en: typeof cs = {
   planRests: "off now",
   morningTomorrow: "Raise tomorrow",
   morningToday: "Raise today",
-  morningUsual: "When you get up, on days off by 9:30",
+  morningUsual: "When you get up, on days off at 8:30",
   morningOnce: (usual) => `Just once, then “${usual}” again`,
   manual: "Manual",
   manualCount: (count) => `${count} manual`,
