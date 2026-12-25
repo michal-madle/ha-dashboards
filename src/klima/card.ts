@@ -20,6 +20,7 @@ import {
 } from "./heating-control";
 import { HOUR_MS, fetchHistory, stateAt } from "../core/history";
 import { formatDuration } from "../core/i18n";
+import { renderNav } from "../core/page";
 import { Appearance } from "../core/palette";
 import { Pending } from "../core/pending";
 import { normalizeToAxis, sampleNumeric, sharedAxis } from "./history";
@@ -239,6 +240,7 @@ export class HaKlimaDashboard extends LitElement {
 
   setConfig(config: DashboardConfig): void {
     this._config = normalizeConfig(config);
+    this.toggleAttribute("data-page", this._config.navigation.length > 0);
     this._trends = {};
     this._trendsLoaded = false;
     this._reported = {};
@@ -436,6 +438,7 @@ export class HaKlimaDashboard extends LitElement {
         ${this.renderSheet(isSummer, modeKnown, now)}
         <div class="sr-only" role="status" aria-live="polite">${this._announcement}</div>
       </ha-card>
+      ${renderNav(this._config.navigation, this._i18n.language, this._i18n.t.navigation)}
     `;
   }
 
@@ -521,7 +524,7 @@ export class HaKlimaDashboard extends LitElement {
     return {
       temperature: this.numberState(outside.temperature),
       condition: weather === undefined ? undefined : t.weatherState[weather],
-      range: minimum !== undefined && maximum !== undefined ? `${whole(minimum)}–${whole(maximum)}${NBSP}°C` : undefined,
+      range: minimum !== undefined && maximum !== undefined ? `${minimum < 0 ? t.rangeBelowZero(whole(minimum), whole(maximum)) : `${whole(minimum)}–${whole(maximum)}`}${NBSP}°C` : undefined,
       rain,
       humidity: this.numberState(outside.humidity),
       air,
@@ -573,6 +576,7 @@ export class HaKlimaDashboard extends LitElement {
         : [t.ventilation.off, ...(since === undefined ? [] : [t.ventilation.lastAt(when(since))])].join(" · ");
       vent = html`<hdk-tile
         class="vent-tile ${running ? "on" : "off"}"
+        tone="fresh"
         kind="open"
         state=${running ? "on" : "off"}
         .name=${t.ventilation.title}

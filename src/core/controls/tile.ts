@@ -39,6 +39,13 @@ export class HdkTile extends LitElement {
   /** One line with the name in the middle (a preset), without the state line. */
   @property({ type: Boolean, reflect: true }) centered = false;
   @property({ type: Boolean }) disabled = false;
+  /**
+   * What an `on` tile means when it is not simply a device that runs (the blue of the controls): `fresh` the ventilation
+   * mode, `warning` a deviation such as a manual heating. The same colour in every card.
+   */
+  @property({ reflect: true }) tone?: "fresh" | "warning";
+  /** A toggle whose look is not its state (a plan that is on and rests now): the state it switches. Without it `state` "on". */
+  @property({ type: Boolean }) checked?: boolean;
   /** A command of this tile is on its way (`Pending`): the tile pulses towards the accent until it arrives. */
   @property({ type: Boolean, reflect: true }) pending = false;
   /** An `action` tile that is the chosen option (a preset, a mode, a selected room): said by `aria-pressed`, not by colour alone. */
@@ -101,6 +108,7 @@ export class HdkTile extends LitElement {
       }
       :host([state="mixed"]) button {
         background: var(--hdk-tile-mixed, #17395d);
+        box-shadow: inset 0 0 0 1px var(--hdk-tile-mixed-border, transparent);
       }
       /* Sent and on its way: the fill goes between its own and the accent until Home Assistant reports the result. */
       :host([pending]) button {
@@ -143,6 +151,7 @@ export class HdkTile extends LitElement {
       }
       .chevron {
         flex: none;
+        font-size: 17px;
         font-weight: 400;
         color: var(--hdk-secondary, #98989f);
       }
@@ -156,6 +165,18 @@ export class HdkTile extends LitElement {
       :host([state="on"]) .corner,
       :host([state="on"]) .chevron {
         color: var(--hdk-tile-on-sub, #fff);
+      }
+      :host([tone="fresh"]) {
+        --tone: var(--hdk-fresh, #30d158);
+      }
+      :host([tone="warning"]) {
+        --tone: var(--hdk-warning, #ff9230);
+      }
+      :host([tone]) {
+        --hdk-tile-on: color-mix(in srgb, var(--tone) var(--hdk-tone-tint, 14%), var(--hdk-card, #1c1c1e));
+        --hdk-tile-on-text: var(--tone);
+        --hdk-tile-on-sub: var(--tone);
+        --hdk-tile-on-border: transparent;
       }
       :host([centered]) button {
         flex-direction: row;
@@ -244,7 +265,7 @@ export class HdkTile extends LitElement {
         type="button"
         role=${toggle ? "switch" : "button"}
         class=${this.hints.nudge ? "nudge" : ""}
-        aria-checked=${toggle ? (this.state === "on" ? "true" : "false") : nothing}
+        aria-checked=${toggle ? (this.isOn ? "true" : "false") : nothing}
         aria-pressed=${this.kind === "action" && this.pressed !== undefined ? (this.pressed ? "true" : "false") : nothing}
         aria-busy=${this.pending ? "true" : nothing}
         aria-haspopup=${this.kind === "open" ? "dialog" : nothing}
@@ -265,6 +286,10 @@ export class HdkTile extends LitElement {
         : null}`;
   }
 
+  private get isOn(): boolean {
+    return this.checked ?? this.state === "on";
+  }
+
   /** Opening a popup changes nothing, so an `open` tile is never protected. */
   private get protected(): boolean {
     return this.guarded && this.kind !== "open";
@@ -273,7 +298,7 @@ export class HdkTile extends LitElement {
   private emit(): void {
     this.hints.hide();
     const [type, detail] =
-      this.kind === "toggle" ? ["hdk-toggle", { checked: this.state !== "on" }] : this.kind === "open" ? ["hdk-open", {}] : ["hdk-press", {}];
+      this.kind === "toggle" ? ["hdk-toggle", { checked: !this.isOn }] : this.kind === "open" ? ["hdk-open", {}] : ["hdk-press", {}];
     this.dispatchEvent(new CustomEvent(type as string, { detail, bubbles: true, composed: true }));
   }
 

@@ -18,7 +18,7 @@ export const SECTION_KEYS: { [Name in SectionName]: Record<keyof EntitySections[
     state_of_health: undefined, voltage: undefined, current: undefined, temperature: undefined,
     min_cell_voltage: undefined, max_cell_voltage: undefined, min_cell_temperature: undefined, max_cell_temperature: undefined,
     total_charge: undefined, total_discharge: undefined, inverter_temperature_air: undefined, inverter_temperature_radiator: undefined,
-    mode: undefined, charge_limit: undefined, discharge_limit: undefined, error: undefined, warning: undefined, operation_mode: "select",
+    mode: undefined, charge_limit: undefined, discharge_limit: undefined, error: undefined, warning: undefined, error_codes: undefined, warning_code: undefined, anomaly: "binary_sensor", operation_mode: "select",
   },
   grid: { power: undefined, total_import: undefined, total_export: undefined },
   house: { power: undefined },
@@ -181,6 +181,7 @@ export const TITLE_KEYS = ["electricity", "car", "water"] as const;
 export const CONFIG_KEYS: string[] = [
   "type",
   "language",
+  "navigation",
   ...SECTION_NAMES.flatMap((name) => Object.keys(SECTION_KEYS[name]).map((key) => `${name}.${key}`)),
   ...Object.entries(NUMBERS).flatMap(([section, keys]) => Object.keys(keys).map((key) => `${section}.${key}`)),
   ...TITLE_KEYS.map((key) => `titles.${key}`),

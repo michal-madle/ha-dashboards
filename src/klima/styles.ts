@@ -1,10 +1,12 @@
 import { css } from "lit";
+import { pageStyles } from "../core/page";
 import { paletteStyles } from "../core/palette";
 import { typographyStyles } from "../core/typography";
 
 export const styles = [
   typographyStyles,
   paletteStyles(),
+  pageStyles(),
   css`
     /*
      * Colours (CURRENT_SPEC.md, Barvy): the shared surfaces, texts and colours of the controls are the core's
@@ -14,6 +16,8 @@ export const styles = [
      */
     :host {
       display: block;
+      /* The rooms fill the whole width in columns, so the page has no widest content. */
+      --hdk-page-width: 100%;
       color: var(--primary-text-color);
       --kd-text: #ffffff;
       --kd-label: var(--hdk-secondary);
@@ -125,10 +129,6 @@ export const styles = [
       margin-inline: auto;
     }
 
-    .dashboard-header {
-      padding: 0 4px;
-    }
-
     h1 {
       margin: 0;
       font-size: 1.5rem;
@@ -147,12 +147,6 @@ export const styles = [
     }
     .top-tiles.single {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .vent-tile {
-      --hdk-tile-on: color-mix(in srgb, var(--kd-fresh) var(--kd-chip-tint), var(--kd-card-bg));
-      --hdk-tile-on-text: var(--kd-fresh);
-      --hdk-tile-on-sub: var(--kd-fresh);
-      --hdk-tile-on-border: transparent;
     }
     .top-tiles + .summary {
       margin-top: 8px;
@@ -225,7 +219,7 @@ export const styles = [
       border-radius: 15px;
       background: color-mix(in srgb, var(--chip-color) var(--kd-chip-tint), var(--kd-card-bg));
       color: var(--chip-color);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 500;
       line-height: 18px;
     }
@@ -404,7 +398,7 @@ export const styles = [
     .room-chevron {
       flex: none;
       color: var(--kd-label);
-      font-size: 22px;
+      font-size: 17px;
       font-weight: 400;
       line-height: 28px;
     }
@@ -1070,7 +1064,7 @@ export const styles = [
     .sheet-message {
       margin: 16px 0;
       color: var(--kd-label);
-      font-size: 14px;
+      font-size: 15px;
     }
 
     .sheet-message.error {
@@ -1202,7 +1196,7 @@ export const styles = [
       flex: none;
       margin-left: -4px;
       color: var(--kd-label);
-      font-size: 22px;
+      font-size: 17px;
       line-height: 1;
     }
 
@@ -1395,7 +1389,7 @@ export const styles = [
 
     .timer-foot.error {
       color: var(--kd-warning);
-      font-size: 14px;
+      font-size: 15px;
     }
 
     /* Ukončit: normální tlačítko ze společného jazyka, 48 px, kapsle (rozhodnutí 27. 10.). */

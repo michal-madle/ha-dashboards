@@ -380,7 +380,7 @@ test.describe("konfigurace (CURRENT_SPEC.md, Konfigurace)", () => {
   test("příklad YAML obsahuje úplně všechna nastavení", async () => {
     // Every key of the configuration contract as a path; "[]" is an item of a list.
     const all = [
-      "type", "language", "house_mode_entity", "house_modes.winter", "house_modes.summer",
+      "type", "language", "navigation", "house_mode_entity", "house_modes.winter", "house_modes.summer",
       "ventilation_entity", "ventilation_timer_entity", "ventilation_co2_target", "ventilation_co2_full", "ventilation_settle_minutes", "send_delay_seconds",
       ...["temperature", "minimum", "maximum", "rain_probability", "pm25", "weather", "humidity", "forecast", "illuminance"].map((key) => `outside.${key}`),
       ...["humidity_min", "humidity_max", "co2_warning", "co2_critical", "pm25_warning", "pm25_critical", "winter_min",
@@ -997,6 +997,19 @@ test.describe("rozložení na všech šířkách (Room Card, Dashboard Domov)", 
     longnames: [...phones, ...[636, 734, 852].map((width) => [width, 852] as const), landscape],
     stale: phones,
   };
+
+  test("jako stránka se spodním pruhem má karta celou šířku a okraj 8 px, ne jeden sloupec", async ({ page }) => {
+    for (const [width, height, columns] of [[393, 852, 1], [852, 393, 2], [2000, 900, 4]] as const) {
+      await open(page, "real", width, height);
+      await reconfigure(page, { navigation: [{ name: "Dům", path: "/dum", icon: "home" }, { name: "Klima", path: "/klima", icon: "climate" }] });
+      await expect(page.locator("hdk-nav")).toBeVisible();
+      const layout = await measureLayout(page);
+      expect(new Set(layout.cells.map((cell) => cell.left)).size, `${width} px`).toBe(columns);
+      const host = await page.locator("ha-klima-dashboard").evaluate((card) => card.getBoundingClientRect().width);
+      expect(Math.round(host - layout.dashboard), `${width} px: okraje`).toBe(16);
+      expect(layout.scrollWidth, `${width} px`).toBeLessThanOrEqual(width);
+    }
+  });
 
   test("rozložení: bez vodorovného posouvání, sloupce, úzký režim, cíle, trendy a ilustrace (všechny scénáře a šířky)", async ({ page }) => {
     test.setTimeout(400000);
@@ -2912,6 +2925,18 @@ test.describe("horní řádek (CURRENT_SPEC.md, Sjednocení s Energií a Domem)"
 });
 
 test.describe("předpověď (CURRENT_SPEC.md, Dashboard Klima, Horní řádek)", () => {
+  test("rozsah dne pod nulou spojuje slovo, minus vedle pomlčky se čte špatně", async ({ page }) => {
+    await open(page, "vent");
+    for (const [low, text] of [[-2, /-2\saž\s3\s°C/], [0, /0–3\s°C/]] as const) {
+      await page.evaluate((templow) => {
+        // @ts-expect-error test hook
+        window.__test.forecast = { daily: [{ datetime: new Date().toISOString(), temperature: 3, templow, precipitation: 0 }], hourly: [] };
+      }, low);
+      await reconfigure(page, { outside: { temperature: "sensor.out_temperature", forecast: `weather.forecast_${low === 0 ? "a" : "b"}` } });
+      await expect(page.locator(".outside-tile")).toContainText(text);
+    }
+  });
+
   test("den z předpovědi v dlaždici a popupu Venku, příštích 24 hodin jako graf; popup Větrací režim řekne, zda větrání vzduch vysuší", async ({ page }) => {
     await open(page, "vent");
     await page.evaluate(() => {

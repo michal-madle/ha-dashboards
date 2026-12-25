@@ -96,6 +96,7 @@ export class CardBase extends LitElement {
 
   setConfig(config: DashboardConfig): void {
     this._config = normalizeConfig(config);
+    this.toggleAttribute("data-page", this._config.navigation.length > 0);
   }
 
   getCardSize(): number {

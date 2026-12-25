@@ -33,6 +33,31 @@ Příklad každé karty obsahuje všechna nastavení s výchozími hodnotami a k
 
 Pomocné entity k příkladu Energie: [denni_soucty.yaml](examples/denni_soucty.yaml), [statistiky_predpoved.yaml](examples/statistiky_predpoved.yaml), [statistiky_wallbox_bojler.yaml](examples/statistiky_wallbox_bojler.yaml).
 
+### Karty jako stránky se spodním pruhem
+
+S klíčem `navigation` je karta celá stránka a dole má pruh, který přepíná na ostatní karty. Dej je jako pohledy do **jednoho** dashboardu: Home Assistant už jednou zobrazený pohled drží načtený, takže přepnutí je hned a karta zůstane, kde byla.
+
+```yaml
+views:
+  - title: Dům
+    path: dum
+    type: panel
+    cards:
+      - type: custom:ha-dum-dashboard
+        navigation:
+          - {name: Dům, path: /muj-dum/dum, icon: home}
+          - {name: Klima, path: /muj-dum/klima, icon: climate}
+          - {name: Energie, path: /muj-dum/energie, icon: energy}
+        # … zbytek konfigurace karty
+  - title: Klima
+    path: klima
+    type: panel
+    subview: true          # Home Assistant pak nahoře nekreslí druhé záložky
+    cards:
+      - type: custom:ha-klima-dashboard
+        # stejný klíč navigation v každé kartě
+```
+
 ## Ovládání
 
 - Co na první obrazovce přepíná skutečné zařízení, se spouští **podržením nebo dvojitým klepnutím**. Jedno klepnutí jen ukáže nápovědu.

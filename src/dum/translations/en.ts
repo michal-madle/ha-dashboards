@@ -1,6 +1,8 @@
 import type { cs } from "./cs";
 
 export const en: typeof cs = {
+  /** Spoken name of the bar with the cards. */
+  navigation: "Cards",
   cardDescription: "The control centre of the house: what needs you and the controls in one place.",
   title: "House",
   needsYou: "Needs you",
@@ -18,6 +20,7 @@ export const en: typeof cs = {
   leak: (since) => (since ? `Water leak · since ${since}` : "Water leak"),
   cycles: (count, every) => `${count} of ${every} cycles`,
   running: "Running now",
+  runningFor: (name, duration) => `${name} running ${duration}`,
   nothingRuns: "Nothing is running",
   covers: "Blinds",
   coversDetail: "Blinds in detail",
@@ -99,6 +102,13 @@ export const en: typeof cs = {
   runs: (duration) => `Running ${duration}`,
   unavailable: "Unavailable",
   schedule: "Schedule",
+  /** A plan (Vánoční světýlka) that is on: whether its lights are on now. */
+  planRuns: "on now",
+  planRests: "off now",
+  morningTomorrow: "Raise tomorrow",
+  morningToday: "Raise today",
+  morningUsual: "When you get up, on days off by 9:30",
+  morningOnce: (usual) => `Just once, then “${usual}” again`,
   manual: "Manual",
   manualCount: (count) => `${count} manual`,
   resume: "Back to schedule",

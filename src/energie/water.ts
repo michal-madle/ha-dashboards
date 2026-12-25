@@ -192,7 +192,7 @@ export const withWater = <T extends Constructor<Controlled>>(Base: T) =>
       const modeName = mode === undefined ? NO_DATA : (tt.tank.modes[mode] ?? mode);
       // Manual has no second part until „Jak dlouho“ gives „do 18:07“; the row shows only the temperature, in bold
       // like the targets.
-      const plan = off ? tt.tank.keepsMinimum : manual ? undefined : tt.tank.byPlan;
+      const plan = off ? tt.tank.keepsMinimum : undefined;
       const summary = shownTemp === undefined ? this.noData() : html`<b class=${off ? "off" : ""}>${formatNumber(off ? nt.temp_min : shownTemp)} °C</b>`;
       const label = tt.tank.label(
         shownTemp === undefined ? tt.tank.settingNoData : off ? tt.tank.settingOff(`${formatNumber(nt.temp_min)} °C`) : tt.tank.settingSet(`${formatNumber(shownTemp)} °C`),

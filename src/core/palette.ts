@@ -52,6 +52,9 @@ const DARK = `
   --hdk-ring-track: rgb(118 118 128 / 24%);
   --hdk-ring-text: var(--hdk-text);
   --hdk-ring-sub: var(--hdk-secondary);
+  --hdk-warning: #ff9230;
+  --hdk-fresh: #30d158;
+  --hdk-tone-tint: 14%;
 `;
 
 const LIGHT = `
@@ -78,10 +81,15 @@ const LIGHT = `
   --hdk-tile-on-sub: #0a5cb0;
   --hdk-tile-on-border: #0a6ed1;
   --hdk-tile-mixed: #e6eff9;
+  /* The weak blue is as light as the page, so the tile has an edge. */
+  --hdk-tile-mixed-border: rgb(10 110 209 / 50%);
   --hdk-tile-badge: rgb(60 60 67 / 14%);
   --hdk-sheet-border: rgb(0 0 0 / 8%);
   --hdk-sheet-grabber: rgb(60 60 67 / 30%);
   --hdk-sheet-backdrop: 35%;
+  --hdk-warning: #a85200;
+  --hdk-fresh: #1e7b34;
+  --hdk-tone-tint: 10%;
 `;
 
 /**

@@ -427,6 +427,38 @@ test.describe("toky energie (CURRENT_SPEC.md, Karta Elektřina = Sankey)", () =>
       expect(contrast(color), `${theme} ${source}`).toBeGreaterThanOrEqual(3);
     }
   });
+  test("ikony běžících dlaždic mají ve světlém režimu na své barevné výplni aspoň 3 : 1", async ({ page }) => {
+    const seen = new Set<string>();
+    for (const scenario of ["day", "full", "grid"]) {
+      await open(page, scenario, 393, 852, "light");
+      const icons = await page.evaluate(() => {
+        const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+        // Paints the colours over each other and returns the luminance of the result.
+        const luminance = (...colours: string[]) => {
+          context.fillStyle = "#fff";
+          context.fillRect(0, 0, 1, 1);
+          for (const colour of colours) {
+            context.fillStyle = colour;
+            context.fillRect(0, 0, 1, 1);
+          }
+          const [r, g, b] = Array.from(context.getImageData(0, 0, 1, 1).data).map((c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        return [...document.querySelector("ha-energie-dashboard")!.shadowRoot!.querySelectorAll<HTMLElement>(".tile.on")].map((tile) => {
+          const style = getComputedStyle(tile);
+          // The icon stands at the left edge, so on the first colour of the fill.
+          const fill = style.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/)?.[0] ?? "transparent";
+          const [icon, back] = [luminance(getComputedStyle(tile.querySelector(".icon")!).fill), luminance(style.backgroundColor, fill)].sort((a, b) => b - a);
+          return { key: tile.dataset.tile!, ratio: (icon + 0.05) / (back + 0.05) };
+        });
+      });
+      for (const { key, ratio } of icons) {
+        seen.add(key);
+        expect(ratio, `${scenario} ${key}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+    for (const key of ["sun", "bat", "grid"]) expect(seen, key).toContain(key);
+  });
   test("věta o stavu jmenuje spotřebiče, které berou nejvíc, ne vždy Dům", async ({ page }) => {
     const sentence = async (patch: Record<string, string>, lang = "cs") => {
       await open(page, "day", 393, 852, "dark", lang);
@@ -1048,6 +1080,8 @@ test.describe("upozornění (CURRENT_SPEC.md, Upozornění)", () => {
       await update(page, { "switch.wallbox_1_block_charging": "on" });
       expect(await alertTitles(page)).toEqual(["Nabíjení auta je zablokované"]);
       await expect(page.locator(".alert.warn")).toHaveCount(1);
+      // The same heading as in Klima and Dům, with the count of what waits for the user.
+      await expect(page.locator(".alerts .group-label")).toHaveText("Potřebuje tebe · 1");
     });
     await test.step("blokaci drží automatika (bezpečné ukončení nabíjení): žádné varování ani info", async () => {
       await update(page, { "input_boolean.nabijeni_blokace_automatikou": "on" });
@@ -1318,7 +1352,7 @@ test.describe("karty auto a teplá voda (CURRENT_SPEC.md, Auto, Wallbox, Bojler,
         const from = new Date(at.getTime() + (within ? -3600000 : 7200000));
         const to = new Date(at.getTime() + (within ? 3600000 : 10800000));
         const text = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
-        const clock = (d: Date) => `${d.getHours()}:${pad(d.getMinutes())}`;
+        const clock = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
         return { start: text(from), end: text(to), shown: `${clock(from)}–${clock(to)}` };
       }, inside);
     await test.step("auto v Přetokách: blokace, přetoky zablokované, okno, voda, baterie, málo přetoku, bez slunce; v pořadí", async () => {
@@ -1404,12 +1438,12 @@ test.describe("karty auto a teplá voda (CURRENT_SPEC.md, Auto, Wallbox, Bojler,
       await expect(arcs.nth(0).locator(".arc-max")).toHaveText("65");
       await expect(page.locator(".source-line").nth(0)).toContainText("cíl 60 °C");
       await expect(arcs.nth(1).locator(".arc-num b")).toHaveText("40");
-      await expect(page.locator(".source-line").nth(1)).toContainText("Auto · podle plánu");
+      await expect(page.locator(".source-line").nth(1)).toHaveText("Plán");
       await expect(arcs.nth(1)).toHaveAttribute("aria-label", /naměřená teplota není/);
       // Off: oblouk ukazuje minimum, které kotel drží (tank.temp_min).
       await update(page, { "water_heater.technicka_mistnost_tado_ce_tepla_voda": "off" });
       await expect(arcs.nth(1).locator(".arc-num b")).toHaveText("38");
-      await expect(page.locator(".source-line").nth(1)).toContainText("Off");
+      await expect(page.locator(".source-line").nth(1)).toContainText("Vypnuto");
       // Stejná teplota má na obou obloucích stejnou barvu (jedna stupnice).
       const colours = await arcs.evaluateAll((list) => list.map((arc) => [...arc.querySelectorAll("svg path")].map((path) => path.getAttribute("stroke"))));
       expect(colours[0].filter((c) => c !== "var(--ed-gauge-track)").length).toBeGreaterThan(colours[1].filter((c) => c !== "var(--ed-gauge-track)").length);
@@ -1463,7 +1497,7 @@ test.describe("rozložení (CURRENT_SPEC.md, Mobil)", () => {
             const over = bad && r ? `${bad.tagName.toLowerCase()}.${[...bad.classList].join(".")} „${(bad.textContent ?? "").trim().slice(0, 40)}“ vpravo ${(r.right - box.right).toFixed(1)} px, vlevo ${(box.left - r.left).toFixed(1)} px` : "";
             return { left: box.left, right: box.right, over };
           });
-          // The compact Auto | Manual | Off of the tank is 40 px by the design; everything else 44 px.
+          // The compact Plán | Ručně | Vypnuto of the tank is 40 px by the design; everything else 44 px.
           const controls = [...root.querySelectorAll("hdk-segmented:not([compact]), hdk-slider")].flatMap((host) =>
             [...(host.shadowRoot?.querySelectorAll<HTMLElement>("button, input") ?? [])].map((el) => el.getBoundingClientRect().height),
           );
@@ -1843,19 +1877,19 @@ test.describe("ovládání (CURRENT_SPEC.md, Ovládání a pojistky)", () => {
       });
       expect(await calls(page)).toEqual([{ domain: "number", service: "set_value", data: { entity_id: "number.tuv_2_1_target_temperature", value: 70 } }]);
     });
-    await test.step("zásobník: Auto | Manual | Off volá water_heater jedním klepnutím", async () => {
+    await test.step("zásobník: Plán | Ručně | Vypnuto volá water_heater jedním klepnutím", async () => {
       await open(page, "full");
-      await radio(page, "Režim zásobníku", "Manual").click();
-      await radio(page, "Režim zásobníku", "Off").click();
+      await radio(page, "Režim zásobníku", "Ručně").click();
+      await radio(page, "Režim zásobníku", "Vypnuto").click();
       expect(await calls(page)).toEqual([
         { domain: "water_heater", service: "set_operation_mode", data: { entity_id: "water_heater.technicka_mistnost_tado_ce_tepla_voda", operation_mode: "heat" } },
         { domain: "water_heater", service: "set_operation_mode", data: { entity_id: "water_heater.technicka_mistnost_tado_ce_tepla_voda", operation_mode: "off" } },
       ]);
     });
-    await test.step("Manual začne v rozsahu: zásobník hlásí 30 °C, karta nastaví nejnižší povolenou a ukáže ji hned; pak jde měnit", async () => {
+    await test.step("Ručně začne v rozsahu: zásobník hlásí 30 °C, karta nastaví nejnižší povolenou a ukáže ji hned; pak jde měnit", async () => {
       await open(page, "full");
       await update(page, { "water_heater.technicka_mistnost_tado_ce_tepla_voda": { state: "auto", attributes: { temperature: 30, min_temp: 30, max_temp: 65, operation_list: ["auto", "heat", "off"] } } });
-      await radio(page, "Režim zásobníku", "Manual").click();
+      await radio(page, "Režim zásobníku", "Ručně").click();
       expect(await calls(page)).toEqual([
         { domain: "water_heater", service: "set_operation_mode", data: { entity_id: "water_heater.technicka_mistnost_tado_ce_tepla_voda", operation_mode: "heat" } },
         { domain: "water_heater", service: "set_temperature", data: { entity_id: "water_heater.technicka_mistnost_tado_ce_tepla_voda", temperature: 38 } },
@@ -1873,7 +1907,7 @@ test.describe("ovládání (CURRENT_SPEC.md, Ovládání a pojistky)", () => {
       expect((await calls(page)).at(-1)).toEqual({ domain: "water_heater", service: "set_temperature", data: { entity_id: "water_heater.technicka_mistnost_tado_ce_tepla_voda", temperature: 52 } });
       await expect(page.locator(".arc-num b").nth(1)).toHaveText("52");
     });
-    await test.step("Teplota a doba: v Auto změna přepne na Manual a pak nastaví teplotu; v Off je neaktivní; meze z konfigurace", async () => {
+    await test.step("Teplota a doba: v Plánu změna přepne na Ručně a pak nastaví teplotu; ve Vypnuto je neaktivní; meze z konfigurace", async () => {
       await open(page, "full");
       await expand(page, "Teplota");
       const slider = page.locator('hdk-slider[label="Teplota zásobníku"]');
@@ -1887,7 +1921,7 @@ test.describe("ovládání (CURRENT_SPEC.md, Ovládání a pojistky)", () => {
         { domain: "water_heater", service: "set_operation_mode", data: { entity_id: "water_heater.technicka_mistnost_tado_ce_tepla_voda", operation_mode: "heat" } },
         { domain: "water_heater", service: "set_temperature", data: { entity_id: "water_heater.technicka_mistnost_tado_ce_tepla_voda", temperature: 45 } },
       ]);
-      // Home Assistant potvrdí Manual a 45 °C, potom se zásobník vypne.
+      // Home Assistant potvrdí Ručně a 45 °C, potom se zásobník vypne.
       const attributes = { temperature: 45, min_temp: 30, max_temp: 65, operation_list: ["auto", "heat", "off"] };
       await update(page, { "water_heater.technicka_mistnost_tado_ce_tepla_voda": { state: "heat", attributes } });
       await update(page, { "water_heater.technicka_mistnost_tado_ce_tepla_voda": { state: "off", attributes } });
@@ -2389,6 +2423,15 @@ test.describe("baterie (CURRENT_SPEC.md, Baterie)", () => {
     await expect(detail).toContainText("Limit nabíjení");
     await expect(detail).toContainText("30 A");
     await expect(detail).toContainText("žádné");
+    // Codes of the inverter and the charge anomaly: 0 and off are „žádné“, anything else stands out; no entity data is „––“.
+    const line = (name: string) => detail.locator(".bat-line").filter({ hasText: name }).locator("b");
+    await expect(line("Kód chyby střídače")).toHaveText("žádné");
+    await expect(line("Anomálie nabití")).toHaveText("žádné");
+    await update(page, { "sensor.goodwe_error_codes": "512", "binary_sensor.baterie_anomalie_soc": "on", "sensor.goodwe_warning_code": "unavailable" });
+    await expect(line("Kód chyby střídače")).toHaveText("512");
+    await expect(line("Kód varování střídače")).toHaveText("––");
+    await expect(line("Anomálie nabití")).toHaveText("klesá rychleji, než má");
+    await update(page, { "sensor.goodwe_error_codes": "0", "binary_sensor.baterie_anomalie_soc": "off", "sensor.goodwe_warning_code": "0" });
     // Vyvážení: jedna čára rozdílu v mV od nuly nad zeleným pásem „výborné do 15 mV“; napětí článků jsou v údaji pod prstem.
     await row("Vyvážení článků").locator(".bat-row").click();
     await expect(row("Vyvážení článků").locator(".bat-row")).toHaveAttribute("aria-expanded", "true");

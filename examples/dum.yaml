@@ -1,6 +1,10 @@
 # Dům Dashboard: úplná konfigurace se všemi klíči. Každý klíč je volitelný; oddíl bez entit se nezobrazí.
 type: custom:ha-dum-dashboard
 language: auto                      # auto | cs | en | sv
+navigation:                     # spodní pruh s kartami; prázdné = karta je běžná karta bez pruhu. S pruhem je karta celá stránka: patří do pohledu typu Panel
+#  - name: {cs: Dům, en: Home, sv: Hem}
+#    path: /dashboard-dum/dum     # cesta pohledu v Home Assistantu
+#    icon: home                   # home | climate | energy | car
 house_mode_entity: input_select.house_mode
 house_modes:
   summer: Léto                      # hodnota režimu domu, při které je Klimatizace nad Topením
@@ -146,6 +150,7 @@ covers:
   script: script.zaluzie_posun      # volá se s entity, pos, tilt pro každou žaluzii
   tolerance: 5                      # % odchylky polohy a náklonu, kdy žaluzie ještě patří do předvolby
   last_action: sensor.zaluzie_posledni_akce   # kdo žaluzií pohnul naposledy (detail žaluzií)
+  morning: input_select.zaluzie_rano          # volba „Zítra vytáhnout“ (večer a ráno pod předvolbami); první možnost je obvyklá
   entities:                         # entita, nebo name a entity (jméno v detailu)
     - name: Ložnice
       entity: cover.loznice_zaluzie_loznice
@@ -223,6 +228,9 @@ devices:                            # další oddíly dlaždic, každý druh vla
       - name: Lampa pracovna
         entity: light.yeelink_bslamp2_cd35_light
         startup_brightness: input_number.lampa_pracovna_jas_po_zapnuti   # jas po zapnutí (0 = neměnit); nastaví ho automatizace Home Assistantu
+      - name: Vánoční světýlka
+        entity: input_boolean.vanocni_svetylka
+        plan: binary_sensor.vanocni_svetylka_maji_svitit   # jen input_boolean: přepíná plán, ne zařízení; zapnuto = plán teď svítí
   - name:
       cs: Zásuvky
       en: Sockets

@@ -8,6 +8,8 @@ import type { Texts } from "../i18n";
 const plural = (count: number, one: string, other: string): string => (count === 1 ? one : other);
 
 export const en: Texts = {
+  /** Spoken name of the bar with the cards. */
+  navigation: "Cards",
   cardDescription: "Temperature, air quality, heating and blinds of your rooms at a glance.",
 
   status: {
@@ -40,6 +42,7 @@ export const en: Texts = {
     spoken: "Opens the weather outside.",
   },
   /** The states of a weather entity of Home Assistant in words. */
+  rangeBelowZero: (from: string, to: string) => `${from}\u00a0to\u00a0${to}`,
   weatherState: { "clear-night": "Clear", "cloudy": "Cloudy", "exceptional": "Exceptional", "fog": "Fog", "hail": "Hail", "lightning": "Thunderstorm", "lightning-rainy": "Thunderstorm with rain", "partlycloudy": "Partly cloudy", "pouring": "Pouring", "rainy": "Rain", "snowy": "Snow", "snowy-rainy": "Sleet", "sunny": "Sunny", "windy": "Windy", "windy-variant": "Windy, cloudy" },
   airLevel: { good: "good", moderate: "moderate", poor: "poor" },
   summary: "Home summary",

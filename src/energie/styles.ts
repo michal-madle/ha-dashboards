@@ -1,4 +1,5 @@
 import { css } from "lit";
+import { pageStyles } from "../core/page";
 import { paletteStyles } from "../core/palette";
 import { typographyStyles } from "../core/typography";
 
@@ -11,6 +12,7 @@ import { typographyStyles } from "../core/typography";
 export const styles = [
   typographyStyles,
   paletteStyles(),
+  pageStyles(),
   css`
   :host {
     display: block;
@@ -115,7 +117,7 @@ export const styles = [
 
   .panel h2 {
     font-size: 22px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 28px;
   }
 
@@ -144,11 +146,18 @@ export const styles = [
     outline-offset: 3px;
   }
 
+  /* The chevron is as big as „›“ of the other cards (17 px); the ⓘ of the car keeps its own size. */
+  .title-btn svg.go {
+    width: 20px;
+    height: 20px;
+    margin-left: -4px;
+  }
+
   .title-btn svg {
     width: 14px;
     height: 14px;
     margin-top: 1px;
-    fill: var(--ed-off);
+    fill: var(--ed-secondary);
   }
 
   /* The state line under a heading: a dot and a sentence in the colour of the energy source. */
@@ -206,8 +215,9 @@ export const styles = [
     padding: 0 4px;
     color: var(--ed-secondary);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 18px;
+    text-transform: uppercase;
   }
 
   .alert {
@@ -316,6 +326,12 @@ export const styles = [
 
   .tile.on .icon {
     filter: drop-shadow(0 0 var(--gr) color-mix(in srgb, var(--tc) var(--ga), transparent));
+  }
+
+  /* On the light fill of its own colour the icon needs a darker shade (3 : 1), as the bands do. */
+  :host([data-light]) .tile.on .icon,
+  :host([data-light]) .tile.on .icon2 {
+    fill: color-mix(in srgb, var(--tc) 60%, #000);
   }
 
   .tile .text {
@@ -752,6 +768,11 @@ export const styles = [
     height: 8px;
     border-radius: 50%;
     background: radial-gradient(closest-side, rgb(0 0 0 / 65%), transparent);
+  }
+
+  /* On the white card the shadow under the car would run through the range beside it as a dark line. */
+  :host([data-light]) .car-art .shadow {
+    background: radial-gradient(closest-side, rgb(0 0 0 / 22%), transparent);
   }
 
   .car-art img {

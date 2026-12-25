@@ -62,8 +62,10 @@ export const withElectricity = <T extends Constructor<Housed>>(Base: T) =>
     renderAlerts(s: Settings, model: FlowModel): TemplateResult | typeof nothing {
       const items = this.alerts(s, model);
       if (!items.length) return nothing;
+      // Only a deviation waits for the user (as in Klima and Dům); a grey row is information.
+      const warnings = items.filter((item) => item.kind === "warn").length;
       return html`<section class="alerts" aria-labelledby="h-al">
-        <h2 id="h-al" class="group-label">${this.t.alerts.heading}</h2>
+        <h2 id="h-al" class="group-label">${warnings ? `${this.t.alerts.needsYou} · ${warnings}` : this.t.alerts.heading}</h2>
         <ul class="group">
           ${items.map(
             (item) => html`<li class="alert ${item.kind}">
@@ -81,7 +83,7 @@ export const withElectricity = <T extends Constructor<Housed>>(Base: T) =>
         <div class="head click" @click=${() => this.openAll()}>
           <h2 id="h-el">
             <button type="button" class="title-btn" aria-haspopup="dialog" aria-expanded=${this._all ? "true" : "false"} @click=${(event: Event) => { event.stopPropagation(); this.openAll(); }}>
-              ${this.pickText(s.titles.electricity) ?? this.t.titles.electricity}<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${ICON.chevron}></path></svg>
+              ${this.pickText(s.titles.electricity) ?? this.t.titles.electricity}<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d=${ICON.chevron}></path></svg>
             </button>
           </h2>
           ${this.stateLine(this.summaryWithReason(s, model), color)}

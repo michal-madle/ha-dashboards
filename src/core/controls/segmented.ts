@@ -154,8 +154,8 @@ export class HdkSegmented extends LitElement {
       .track.compact button {
         min-height: 34px;
         padding: 0 2px;
-        font-size: 14px;
-        line-height: 20px;
+        font-size: 13px;
+        line-height: 18px;
       }
       .track.guarded button {
         touch-action: pan-y;

@@ -1,3 +1,4 @@
+import { HdkNav } from "../page";
 import { HdkInfo } from "./info";
 import { HdkRing } from "./ring";
 import { HdkSegmented } from "./segmented";
@@ -11,7 +12,7 @@ export type { TileKind, TileState } from "./tile";
 export type { SegmentOption } from "./segmented";
 export { HintState, hintStyles } from "./hint";
 
-/** Registers the controls (`<hdk-switch>`, `<hdk-segmented>`, …) all three cards use. Idempotent. */
+/** Registers the controls (`<hdk-switch>`, `<hdk-segmented>`, …) all three cards use, and their bar. Idempotent. */
 export function defineControls(): void {
   const controls: Array<[string, CustomElementConstructor]> = [
     ["hdk-switch", HdkSwitch],
@@ -21,6 +22,7 @@ export function defineControls(): void {
     ["hdk-tile", HdkTile],
     ["hdk-sheet", HdkSheet],
     ["hdk-info", HdkInfo],
+    ["hdk-nav", HdkNav],
   ];
   for (const [name, constructor] of controls) {
     if (!customElements.get(name)) {

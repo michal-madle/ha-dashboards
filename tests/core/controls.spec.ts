@@ -259,6 +259,7 @@ test.describe("dlaždice (CURRENT_SPEC.md, Ovládací prvky, Dlaždice)", () => 
     const [off, on, idle, mixed] = [await look("t-fan"), await look("t-on"), await look("t-open"), await look("t-preset")];
     expect(off.bg).toBe("rgba(0, 0, 0, 0)");
     expect(off.shadow).not.toBe("none");
+    expect(mixed.shadow).not.toBe("none");
     expect(new Set([off.bg, on.bg, idle.bg, mixed.bg]).size).toBe(4);
     for (const item of [off, on, idle, mixed]) {
       expect(item.h).toBeGreaterThanOrEqual(44);

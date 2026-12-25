@@ -1,4 +1,6 @@
 export const cs = {
+  /** Spoken name of the bar with the cards. */
+  navigation: "Karty",
   cardDescription: "Řídicí centrum domu: co tě potřebuje a ovládání na jednom místě.",
   title: "Dům",
   needsYou: "Potřebuje tebe",
@@ -16,6 +18,8 @@ export const cs = {
   leak: (since: string) => (since ? `Únik vody · od ${since}` : "Únik vody"),
   cycles: (count: number, every: number) => `${count} z ${every} cyklů`,
   running: "Teď běží",
+  /** The verb says that the time is how long it has been running, not how long it has left. */
+  runningFor: (name: string, duration: string) => `${name} běží ${duration}`,
   nothingRuns: "Nic neběží",
   covers: "Žaluzie",
   coversDetail: "Podrobnosti žaluzií",
@@ -97,6 +101,13 @@ export const cs = {
   runs: (duration: string) => `Běží ${duration}`,
   unavailable: "Nedostupné",
   schedule: "Plán",
+  /** A plan (Vánoční světýlka) that is on: whether its lights are on now. */
+  planRuns: "svítí",
+  planRests: "nesvítí",
+  morningTomorrow: "Zítra vytáhnout",
+  morningToday: "Dnes vytáhnout",
+  morningUsual: "Až vstaneš, o volnu nejpozději v 9:30",
+  morningOnce: (usual: string) => `Jen jednou, potom zase „${usual}“`,
   manual: "Ručně",
   manualCount: (count: number) => `${count} ručně`,
   resume: "Zpět na plán",

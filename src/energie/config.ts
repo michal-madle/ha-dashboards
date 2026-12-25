@@ -1,4 +1,5 @@
 import { checkKeys, entityId, fail, isRecord, languageSetting, localizedText, section, withCardName } from "../core/config";
+import { navigation } from "../core/page";
 import type { LocalizedText } from "../core/config";
 import { DEFAULT_HOUSE_LABEL, BATTERY_RANGES, BOILER_SHOW, DEFAULT_SUN_RANGE, SUN_RANGES, COLORS, DEFAULT_BATTERY_RANGE, DEFAULT_BOILER_SHOW, DEFAULT_POWER_DECIMALS, EXTRA_KEYS, NUMBERS, POWER_DECIMALS, SECTION_KEYS, SECTION_NAMES, TEMP_SCALE, TITLE_KEYS } from "./config-schema";
 import type { Range } from "./config-schema";
@@ -346,5 +347,5 @@ function normalize(config: DashboardConfig): Settings {
   const num = numbers(config);
   checkOrder(num);
   const language = languageSetting(config.language);
-  return { language, entities, titles: titles(config), num, colors: colors(config), tempScale: tempScale(config), boilerShow: boilerShow(config), powerDecimals: powerDecimals(config), carLink: carLink(config), batteryRange: batteryRange(config), sunRange: sunRange(config), houseLabel: houseLabel(config), houseRange: houseRange(config), appliances: appliances(config), groups: groups(config) };
+  return { language, navigation: navigation(config.navigation), entities, titles: titles(config), num, colors: colors(config), tempScale: tempScale(config), boilerShow: boilerShow(config), powerDecimals: powerDecimals(config), carLink: carLink(config), batteryRange: batteryRange(config), sunRange: sunRange(config), houseLabel: houseLabel(config), houseRange: houseRange(config), appliances: appliances(config), groups: groups(config) };
 }

@@ -77,6 +77,9 @@ const EVENING = {
   "sensor.goodwe_battery_discharge_limit": state("30", { unit_of_measurement: "A" }),
   "sensor.goodwe_battery_error": state(""),
   "sensor.goodwe_battery_warning": state(""),
+  "sensor.goodwe_error_codes": state("0"),
+  "sensor.goodwe_warning_code": state("0"),
+  "binary_sensor.baterie_anomalie_soc": state("off"),
   // Today's counters (examples/denni_soucty.yaml); the car and boiler ones are not in the example configuration.
   "sensor.energie_fve_dnes": state("18.4", { unit_of_measurement: "kWh" }),
   "sensor.energie_baterie_nabito_dnes": state("5.2", { unit_of_measurement: "kWh" }),

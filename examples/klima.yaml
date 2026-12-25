@@ -15,6 +15,10 @@
   # 1. SPOLEČNÉ NASTAVENÍ PRO CELÝ DŮM (platí pro všechny místnosti)
   # -----------------------------------------------------------------------------
   language: auto                  # jazyk: auto (podle Home Assistantu: čeština, švédština, jinak angličtina), cs, sv, en
+  navigation:                     # spodní pruh s kartami; prázdné = karta je běžná karta bez pruhu. S pruhem je karta celá stránka: patří do pohledu typu Panel
+  #  - name: {cs: Dům, en: Home, sv: Hem}
+  #    path: /dashboard-dum/dum     # cesta pohledu v Home Assistantu
+  #    icon: home                   # home | climate | energy | car
 
   # Režim domu: Zima / Léto (pořadí Topení a Klimatizace, komfortní pásmo).
   house_mode_entity: input_select.house_mode

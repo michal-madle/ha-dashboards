@@ -8,6 +8,14 @@ const scenario = params.get("s") ?? "evening";
 const light = params.get("theme") === "light";
 const lang = params.get("lang") ?? "cs";
 const config = parse(await (await fetch("/examples/dum.yaml")).text());
+// &nav=1: the card as a page with the bar; the first view is this harness itself.
+if (params.get("nav") === "1") {
+  config.navigation = [
+    { name: { cs: "Dům", en: "Home", sv: "Hem" }, path: location.pathname, icon: "home" },
+    { name: { cs: "Klima", en: "Climate", sv: "Klimat" }, path: "/dashboard-dum/klima", icon: "climate" },
+    { name: { cs: "Energie", en: "Energy", sv: "Energi" }, path: "/dashboard-dum/energie", icon: "energy" },
+  ];
+}
 const ago = (minutes) => new Date(Date.now() - minutes * 60000).toISOString();
 const secondsAgo = (minutes) => (Date.now() - minutes * 60000) / 1000;
 /** The rows of the recorder (`history/history_during_period`, minimal response) by entity. */
@@ -36,6 +44,7 @@ for (const item of config.running) states[item.entity] = entity("off");
 const coverIds = config.covers.entities.map((item) => (typeof item === "string" ? item : item.entity));
 for (const id of coverIds) states[id] = entity("closed", { current_position: 0, current_tilt_position: 0, friendly_name: id });
 states[config.covers.last_action] = entity(ago(100), { polozky: Object.fromEntries(coverIds.map((id) => [id, { kdo: "evening", cas: ago(100), pos: 0, tilt: 0 }])) });
+states[config.covers.morning] = entity("Po probuzení", { options: ["Po probuzení", "9:30", "Ručně"] });
 states[config.ventilation.mode] = entity("off");
 for (const fan of config.ventilation.fans) states[fan.entity] = entity("off");
 const targets = { obyvak: 21, loznice: 19, maxik: 20, mikulas: 20, pracovna: 22.5, garaz: 8 };
@@ -43,6 +52,8 @@ for (const room of config.heating.rooms) states[room.entity] = tado("auto", { te
 for (const room of config.cooling.rooms) states[room.entity] = ac("off", { temperature: 22 });
 for (const group of config.devices ?? []) for (const item of group.entities) states[item.entity] = entity(item.entity.startsWith("vacuum.") ? "docked" : "off");
 states["switch.kuchyne_osvetleni_kuchyne"] = entity("on");
+states["input_boolean.vanocni_svetylka"] = entity("on");
+states["binary_sensor.vanocni_svetylka_maji_svitit"] = entity("off");
 // The lamp and the vacuums with the attributes they have in Home Assistant (xiaomi_miot; ha-config, větev data, ha/entities.json).
 states["light.yeelink_bslamp2_cd35_light"] = entity("off", { supported_color_modes: ["color_temp", "hs"], min_color_temp_kelvin: 1700, max_color_temp_kelvin: 6500, friendly_name: "Mi Bedside Lamp 2 Light" });
 states["input_number.lampa_pracovna_jas_po_zapnuti"] = entity("40", { min: 0, max: 100, step: 5 });

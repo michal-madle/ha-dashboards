@@ -1,4 +1,5 @@
 import { checkKeys, entityId, fail, isRecord, languageSetting, localizedText, section, text, withCardName } from "../core/config";
+import { navigation } from "../core/page";
 import type { LocalizedText } from "../core/config";
 import type { Device, Battery, Filter, Maintenance, Named, Preset, Settings } from "./types";
 
@@ -50,7 +51,7 @@ function batteryLow(value: unknown, where: string): string {
 function normalize(raw: unknown): Settings {
   if (!isRecord(raw)) fail("the configuration must be a mapping of keys.");
   const covers = section(raw.covers, "covers");
-  checkKeys(covers, ["script", "entities", "last_action", "presets", "tolerance"], "covers");
+  checkKeys(covers, ["script", "entities", "last_action", "morning", "presets", "tolerance"], "covers");
   // A blind is its entity, or a mapping with its name for the detail.
   const names: Record<string, LocalizedText> = {};
   const coverIds = list(covers.entities, "covers.entities").map((item, index) => {
@@ -127,16 +128,18 @@ function normalize(raw: unknown): Settings {
       entities: list(item.entities, `${at}.entities`).map((entry, place): Device => {
         const where = `${at}.entities[${place}]`;
         if (!isRecord(entry)) fail(`${where} must be a mapping with name and entity.`);
-        checkKeys(entry, ["name", "entity", "startup_brightness", "map"], where);
+        checkKeys(entry, ["name", "entity", "startup_brightness", "map", "plan"], where);
         const [device] = named([{ name: entry.name, entity: entry.entity }], `${at}.entities`, ["light", "switch", "fan", "input_boolean", "vacuum"]);
         const domain = device.entity.split(".")[0];
         // Uživatel 21. 11. 2026: „Při spuštění potřebuji nastavit konkrétní jas“ (light) and „kartu vysavačů s mapou“ (vacuum).
         if (entry.startup_brightness != null && domain !== "light") fail(`${where}.startup_brightness is only for a light.`);
         if (entry.map != null && domain !== "vacuum") fail(`${where}.map is only for a vacuum.`);
+        if (entry.plan != null && domain !== "input_boolean") fail(`${where}.plan is only for an input_boolean.`);
+        const plan = entityId(entry.plan, `${where}.plan`, { domain: "binary_sensor" });
         const startupBrightness = entityId(entry.startup_brightness, `${where}.startup_brightness`, { domain: "input_number" });
         const map = entityId(entry.map, `${where}.map`, { example: "camera.example" });
         if (map && !["camera", "image"].includes(map.split(".")[0])) fail(`${where}.map must be a camera or an image, not ${map}.`);
-        return { ...device, ...(startupBrightness ? { startupBrightness } : {}), ...(map ? { map } : {}) };
+        return { ...device, ...(startupBrightness ? { startupBrightness } : {}), ...(map ? { map } : {}), ...(plan ? { plan } : {}) };
       }),
     };
   });
@@ -147,6 +150,7 @@ function normalize(raw: unknown): Settings {
 
   return {
     language: languageSetting(raw.language),
+    navigation: navigation(raw.navigation),
     houseMode: entityId(raw.house_mode_entity, "house_mode_entity", { domain: "input_select" }),
     summer: text(modes.summer, "house_modes.summer") ?? "Léto",
     failedActions: entityId(raw.failed_actions, "failed_actions", { domain: "sensor" }),
@@ -164,6 +168,7 @@ function normalize(raw: unknown): Settings {
       entities: coverIds,
       names,
       lastAction: entityId(covers.last_action, "covers.last_action", { domain: "sensor" }),
+      morning: entityId(covers.morning, "covers.morning", { domain: "input_select" }),
       presets: presets.length ? presets : DEFAULT_PRESETS,
       tolerance: number(covers.tolerance, "covers.tolerance", 5, 0, 20),
     },

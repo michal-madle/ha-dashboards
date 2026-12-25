@@ -1,6 +1,8 @@
 import type { cs } from "./cs";
 
 export const sv: typeof cs = {
+  /** Spoken name of the bar with the cards. */
+  navigation: "Kort",
   cardDescription: "Husets kontrollcenter: vad som behöver dig och styrningen på ett ställe.",
   title: "Hus",
   needsYou: "Behöver dig",
@@ -18,6 +20,7 @@ export const sv: typeof cs = {
   leak: (since) => (since ? `Vattenläcka · sedan ${since}` : "Vattenläcka"),
   cycles: (count, every) => `${count} av ${every} cykler`,
   running: "Körs nu",
+  runningFor: (name, duration) => `${name} igång ${duration}`,
   nothingRuns: "Inget körs",
   covers: "Persienner",
   coversDetail: "Persienner i detalj",
@@ -99,6 +102,13 @@ export const sv: typeof cs = {
   runs: (duration) => `Går ${duration}`,
   unavailable: "Otillgänglig",
   schedule: "Schema",
+  /** A plan (Vánoční světýlka) that is on: whether its lights are on now. */
+  planRuns: "lyser",
+  planRests: "släckt",
+  morningTomorrow: "Dra upp i morgon",
+  morningToday: "Dra upp i dag",
+  morningUsual: "När du stiger upp, lediga dagar senast 9:30",
+  morningOnce: (usual) => `Bara en gång, sedan ”${usual}” igen`,
   manual: "Manuellt",
   manualCount: (count) => `${count} manuellt`,
   resume: "Tillbaka till schemat",

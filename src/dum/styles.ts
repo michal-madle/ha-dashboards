@@ -1,4 +1,5 @@
 import { css } from "lit";
+import { pageStyles } from "../core/page";
 import { paletteStyles } from "../core/palette";
 import { typographyStyles } from "../core/typography";
 
@@ -6,6 +7,7 @@ import { typographyStyles } from "../core/typography";
 export const styles = [
   typographyStyles,
   paletteStyles(),
+  pageStyles(),
   css`
   :host {
     display: block;
@@ -19,7 +21,7 @@ export const styles = [
     --dd-button: var(--hdk-button);
     --dd-menu: #2c2c2e;
     --dd-accent: var(--hdk-blue);
-    --dd-warning: #ff9230;
+    --dd-warning: var(--hdk-warning);
     --dd-warning-bg: rgb(255 146 48 / 16%);
     --dd-alert: #ff6961;
     --dd-alert-bg: rgb(255 66 69 / 18%);
@@ -28,7 +30,6 @@ export const styles = [
   :host([data-light]) {
     --dd-button: rgb(118 118 128 / 16%);
     --dd-menu: #ffffff;
-    --dd-warning: #8f4a12;
     --dd-warning-bg: rgb(168 82 0 / 12%);
     --dd-alert: #c4001a;
     --dd-alert-bg: rgb(196 0 26 / 10%);
@@ -39,7 +40,7 @@ export const styles = [
     max-width: 100%;
     box-sizing: border-box;
     overflow-x: clip;
-    padding: 4px 16px 20px;
+    padding: 0;
     background: var(--dd-page);
     border: 0;
     box-shadow: none;
@@ -58,19 +59,23 @@ export const styles = [
     font-weight: 400;
     text-transform: uppercase;
   }
+  /* A heading that opens its detail has the chevron right behind its name, as the titles of the other cards. */
+  h2.opens {
+    justify-content: flex-start;
+  }
   .chevron {
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
-    margin: 0 -10px 0 0;
+    margin: 0 0 0 -14px;
     padding: 0;
     border: 0;
     border-radius: 22px;
     background: none;
     color: var(--dd-secondary);
     font: inherit;
-    font-size: 24px;
+    font-size: 17px;
     line-height: 1;
     cursor: pointer;
   }
@@ -81,6 +86,20 @@ export const styles = [
   /* „Co se stalo“ has no heading: the gap of a section heading keeps it apart from the tiles above. */
   .group[data-part="log"] {
     margin-top: 24px;
+  }
+  .group[data-part="morning"] {
+    margin-top: 8px;
+  }
+  .setting {
+    display: grid;
+    gap: 10px;
+    padding: 12px 12px 14px;
+  }
+  .setting small {
+    display: block;
+    color: var(--dd-secondary);
+    font-size: 13px;
+    line-height: 18px;
   }
   .link-row {
     width: 100%;
@@ -99,7 +118,7 @@ export const styles = [
   .chevron-mark {
     flex: none;
     color: var(--dd-secondary);
-    font-size: 24px;
+    font-size: 17px;
   }
   /* Popup of a light or a vacuum (CURRENT_SPEC.md, Popupy zařízení): rows of settings, each a name and value over a slider. */
   .device-detail {

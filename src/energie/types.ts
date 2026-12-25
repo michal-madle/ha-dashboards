@@ -1,5 +1,6 @@
 import type { EntityId, LanguageSetting } from "../core/types";
 import type { LocalizedText } from "../core/config";
+import type { PageLink } from "../core/page";
 
 /* Types shared with the other cards live in the core (core/types). */
 export type { EntityId, HassEntity, HomeAssistant, Language, LanguageSetting } from "../core/types";
@@ -32,6 +33,11 @@ export interface EntitySections {
     mode?: EntityId;
     charge_limit?: EntityId;
     discharge_limit?: EntityId;
+    /** Codes of the inverter, 0 = none. */
+    error_codes?: EntityId;
+    warning_code?: EntityId;
+    /** binary_sensor: the charge drops faster than the power explains. */
+    anomaly?: EntityId;
     error?: EntityId;
     warning?: EntityId;
     /** Operation mode of the inverter (select.…); a mode other than general is named after „Přebytek jde do sítě“. */
@@ -169,6 +175,8 @@ export type DashboardConfig = {
 export interface Settings {
   /** Undefined: the heading of the card language ("Energie", "Energy", "Energi"); "" leaves it out. */
   language: LanguageSetting;
+  /** The bar at the bottom with the other cards (core/page); empty = the card is no page of its own. */
+  navigation: PageLink[];
   entities: EntitySections;
   /** A heading that is not set is undefined and takes the card language. */
   titles: Partial<Record<keyof Titles, LocalizedText>>;

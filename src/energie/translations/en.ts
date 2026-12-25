@@ -3,6 +3,8 @@ import type { Texts } from "../i18n";
 /* English texts of the card; the same keys as cs.ts (the build checks it). */
 
 export const en: Texts = {
+  /** Spoken name of the bar with the cards. */
+  navigation: "Cards",
   title: "Energy",
   cardDescription: "Home energy: flows as a Sankey diagram, the car with its wallbox and hot water (boiler, tank, mixing) with controls.",
   titles: { electricity: "Electricity", car: "BMW i3", water: "Hot water" },
@@ -40,6 +42,7 @@ export const en: Texts = {
 
   alerts: {
     heading: "Alerts",
+    needsYou: "Needs you",
     blocked: { title: "Car charging is blocked", text: "The car does not charge, not even in Boost. The surplus heats the water." },
     boostWallbox: { title: "Wallbox Boost is on", text: "The car may also charge from the grid and the battery." },
     boostBoilerGas: "The gas tank is on, so the Boost of the PV boiler makes no sense.",
@@ -270,13 +273,12 @@ export const en: Texts = {
 
   tank: {
     title: "Tank (gas)",
-    modes: { auto: "Auto", heat: "Manual", off: "Off" } as Record<string, string>,
+    modes: { auto: "Schedule", heat: "Manual", off: "Off" } as Record<string, string>,
     modeLabel: "Tank mode",
     temperature: "Temperature",
     sliderLabel: "Tank temperature",
     // Not „the boiler“: in English it reads as the Boiler (PV) tile above.
     keepsMinimum: "held at the minimum",
-    byPlan: "by schedule",
     hintOff: "the tank is off",
     hintManual: "you set it manually",
     hintPlan: "by schedule; a change switches to Manual",
@@ -417,6 +419,10 @@ export const en: Texts = {
       totalCharged: "Total charged",
       totalDischarged: "Total discharged",
       diagnostics: "Diagnostics",
+      errorCode: "Inverter error code",
+      warningCode: "Inverter warning code",
+      anomaly: "Charge anomaly",
+      anomalyOn: "drops faster than expected",
       mode: "Mode",
       chargeLimit: "Charge limit",
       dischargeLimit: "Discharge limit",

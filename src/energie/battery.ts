@@ -773,6 +773,16 @@ export const withBattery = <T extends Constructor<CardBase>>(Base: T) =>
         const issues = [error, warning].filter(Boolean).join(", ");
         diag.push({ label: h.errors, value: error === undefined && warning === undefined ? NO_DATA : issues || h.none, warn: !!issues });
       }
+      const code = (label: string, id: string | undefined): void => {
+        const value = read(id);
+        if (id) diag.push({ label, value: value === undefined ? NO_DATA : value === 0 ? h.none : formatNumber(value), warn: !!value });
+      };
+      code(h.errorCode, b.error_codes);
+      code(h.warningCode, b.warning_code);
+      if (b.anomaly) {
+        const state = text(b.anomaly);
+        diag.push({ label: h.anomaly, value: state === undefined ? NO_DATA : state === "on" ? h.anomalyOn : h.none, warn: state === "on" });
+      }
       return html`${this.renderRange(s)}
         <div class="bat-card row">
           <span class="bat-badge ${status.tone}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d=${status.icon}></path></svg></span>

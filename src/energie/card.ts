@@ -3,6 +3,7 @@ import type { TemplateResult } from "lit";
 import { buildModel } from "./model";
 import { styles } from "./styles";
 import { joinedStyles } from "../core/joined";
+import { renderNav } from "../core/page";
 import { CardBase } from "./base";
 import { withControls } from "./controls";
 import { withBattery } from "./battery";
@@ -38,6 +39,7 @@ export class HaEnergieDashboard extends withWater(withCar(withElectricity(withHo
       ${this.renderAlerts(s, model)} ${this.renderElectricity(s, model)} ${this.renderCar(s, model)}
       ${this.renderWater(s, model)}
       <p class="feedback" aria-live="polite">${this._feedback}</p>
-    </div>`;
+    </div>
+    ${renderNav(s.navigation, this._i18n.language, this.t.navigation)}`;
   }
 }

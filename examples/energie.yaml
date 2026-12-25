@@ -9,6 +9,10 @@
 # =============================================================================
 type: custom:ha-energie-dashboard
 language: auto                  # jazyk karty: auto (podle Home Assistantu: čeština, švédština, jinak angličtina), cs, sv, en
+navigation:                     # spodní pruh s kartami; prázdné = karta je běžná karta bez pruhu. S pruhem je karta celá stránka: patří do pohledu typu Panel
+#  - name: {cs: Dům, en: Home, sv: Hem}
+#    path: /dashboard-dum/dum     # cesta pohledu v Home Assistantu
+#    icon: home                   # home | climate | energy | car
 
 # ----------------------------------------------------------------- nadpisy panelů
 # Bez hodnoty se panely jmenují podle jazyka karty. Každý nadpis je text, nebo podle jazyka {cs, en, sv}; bez jazyka karty se vezme angličtina, pak první uvedený.
@@ -54,6 +58,9 @@ battery:
   discharge_limit: sensor.goodwe_battery_discharge_limit  # limit vybíjení (A)
   error: sensor.goodwe_battery_error                    # chyba baterie, prázdné = žádná
   warning: sensor.goodwe_battery_warning                # varování baterie, prázdné = žádné
+  error_codes: sensor.goodwe_error_codes                # kód chyby střídače, 0 = žádná
+  warning_code: sensor.goodwe_warning_code              # kód varování střídače, 0 = žádné
+  anomaly: binary_sensor.baterie_anomalie_soc           # zapnuto = nabití klesá rychleji, než odpovídá výkonu
   operation_mode: select.goodwe_inverter_operation_mode  # režim střídače (select.…); jiný než general se napíše za „Přebytek jde do sítě“
   capacity: 11.2                                        # kWh využitelná kapacita (odhady času, ekvivalentní cykly, zátěž v C)
   imbalance_good: 15                                    # mV rozbalancování článků, do kterého je „výborné“ (návrh)

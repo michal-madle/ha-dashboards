@@ -1,5 +1,6 @@
 import type { EntityId, LanguageSetting } from "../core/types";
 import type { LocalizedText } from "../core/config";
+import type { PageLink } from "../core/page";
 
 /* Types shared with the other cards live in the core (core/types). */
 export type { EntityId, HassEntity, HomeAssistant, Language, LanguageSetting } from "../core/types";
@@ -178,6 +179,8 @@ export interface Room {
 /** The card configuration after `normalizeConfig`. */
 export interface Settings {
   language: LanguageSetting;
+  /** The bar at the bottom with the other cards (core/page); empty = the card is no page of its own. */
+  navigation: PageLink[];
   houseModeEntity: EntityId;
   houseModes: { winter: string; summer: string };
   ventilationEntity?: EntityId;

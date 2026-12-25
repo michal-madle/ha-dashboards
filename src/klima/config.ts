@@ -1,4 +1,5 @@
 import { allTexts, checkKeys, entityId as kitEntityId, fail, isRecord, languageSetting, localizedText, section, text, withCardName } from "../core/config";
+import { navigation } from "../core/page";
 import { BLIND_ICONS } from "./types";
 import type {
   BlindIcon,
@@ -420,6 +421,7 @@ function normalize(config: DashboardConfig): Settings {
 
   return {
     language,
+    navigation: navigation(config.navigation),
     houseModeEntity,
     houseModes,
     ventilationEntity,

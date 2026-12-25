@@ -3,6 +3,8 @@ import type { Texts } from "../i18n";
 /* Swedish texts of the card; the same keys as cs.ts (the build checks it). */
 
 export const sv: Texts = {
+  /** Spoken name of the bar with the cards. */
+  navigation: "Kort",
   title: "Energi",
   cardDescription: "Hemmets energi: flöden som Sankey-diagram, bilen med laddbox och varmvatten (beredare, tank, blandning) med styrning.",
   titles: { electricity: "El", car: "BMW i3", water: "Varmvatten" },
@@ -40,6 +42,7 @@ export const sv: Texts = {
 
   alerts: {
     heading: "Varningar",
+    needsYou: "Behöver dig",
     blocked: { title: "Billaddningen är blockerad", text: "Bilen laddar inte, inte ens i Boost. Överskottet värmer vattnet." },
     boostWallbox: { title: "Laddboxens Boost är på", text: "Bilen får ladda även från nätet och batteriet." },
     boostBoilerGas: "Gasberedaren är på, så boost av solcellsberedaren är meningslös.",
@@ -271,15 +274,14 @@ export const sv: Texts = {
 
   tank: {
     title: "Tank (gas)",
-    modes: { auto: "Auto", heat: "Manuell", off: "Av" } as Record<string, string>,
+    modes: { auto: "Schema", heat: "Manuellt", off: "Av" } as Record<string, string>,
     modeLabel: "Tankens läge",
     temperature: "Temperatur",
     sliderLabel: "Tankens temperatur",
     keepsMinimum: "pannan håller minimum",
-    byPlan: "enligt schema",
     hintOff: "tanken är av",
     hintManual: "du ställer in manuellt",
-    hintPlan: "enligt schema; en ändring växlar till Manuell",
+    hintPlan: "enligt schema; en ändring växlar till Manuellt",
     sliderSpoken: (value: string) => `${value}, inställd temperatur`,
     label: (setting: string, mode: string, from: string, to: string) =>
       `Tank, ${setting}, läge ${mode}, ingen uppmätt temperatur, skala ${from} till ${to}`,
@@ -417,6 +419,10 @@ export const sv: Texts = {
       totalCharged: "Totalt laddat",
       totalDischarged: "Totalt urladdat",
       diagnostics: "Diagnostik",
+      errorCode: "Växelriktarens felkod",
+      warningCode: "Växelriktarens varningskod",
+      anomaly: "Laddningsavvikelse",
+      anomalyOn: "sjunker snabbare än väntat",
       mode: "Läge",
       chargeLimit: "Laddgräns",
       dischargeLimit: "Urladdningsgräns",

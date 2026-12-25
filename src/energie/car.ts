@@ -8,6 +8,7 @@ import { ago, entityState, formatClock, formatDayShort, formatNumber, formatPerc
 import type { PowerUnit } from "./utils";
 import { HoldOrDoubleTap } from "../core/gesture";
 import { fetchHistory } from "../core/history";
+import { navigate } from "../core/page";
 import { ICON } from "./icons";
 import type { Controlled } from "./controls";
 import { NO_DATA, SOURCE_VAR, attribute, clamp, meterPosition, mix, percentages, segments } from "./view";

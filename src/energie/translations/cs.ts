@@ -6,6 +6,8 @@
  */
 
 export const cs = {
+  /** Spoken name of the bar with the cards. */
+  navigation: "Karty",
   /** Heading without `title` in the YAML. */
   title: "Energie",
   /** Card picker of Home Assistant. */
@@ -54,6 +56,7 @@ export const cs = {
   // Alerts (Upozornění)
   alerts: {
     heading: "Upozornění",
+    needsYou: "Potřebuje tebe",
     blocked: { title: "Nabíjení auta je zablokované", text: "Auto nenabíjí, ani v Boostu. Přebytek ohřívá vodu." },
     boostWallbox: { title: "Boost wallboxu je zapnutý", text: "Auto smí nabíjet i ze sítě a z baterie." },
     boostBoilerGas: "Plynový zásobník je zapnutý, Boost bojleru FVE nemá smysl.",
@@ -299,15 +302,14 @@ export const cs = {
   // Tank (gas)
   tank: {
     title: "Zásobník (plyn)",
-    modes: { auto: "Auto", heat: "Manual", off: "Off" } as Record<string, string>,
+    modes: { auto: "Plán", heat: "Ručně", off: "Vypnuto" } as Record<string, string>,
     modeLabel: "Režim zásobníku",
     temperature: "Teplota",
     sliderLabel: "Teplota zásobníku",
     keepsMinimum: "kotel drží minimum",
-    byPlan: "podle plánu",
     hintOff: "zásobník je vypnutý",
     hintManual: "nastavujete ručně",
-    hintPlan: "podle plánu; změna přepne na Manual",
+    hintPlan: "podle plánu; změna přepne na Ručně",
     sliderSpoken: (value: string) => `${value}, nastavená teplota`,
     label: (setting: string, mode: string, from: string, to: string) =>
       `Zásobník, ${setting}, režim ${mode}, naměřená teplota není, stupnice ${from} až ${to}`,
@@ -447,6 +449,10 @@ export const cs = {
       totalCharged: "Celkem nabito",
       totalDischarged: "Celkem vybito",
       diagnostics: "Diagnostika",
+      errorCode: "Kód chyby střídače",
+      warningCode: "Kód varování střídače",
+      anomaly: "Anomálie nabití",
+      anomalyOn: "klesá rychleji, než má",
       mode: "Režim",
       chargeLimit: "Limit nabíjení",
       dischargeLimit: "Limit vybíjení",

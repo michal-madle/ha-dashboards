@@ -1,4 +1,5 @@
 import type { LocalizedText } from "../core/config";
+import type { PageLink } from "../core/page";
 import type { HassEntity, HomeAssistant, Language, LanguageSetting } from "../core/types";
 
 export type { HassEntity, HomeAssistant, Language, LanguageSetting };
@@ -14,6 +15,8 @@ export interface Device extends Named {
   startupBrightness?: string;
   /** A vacuum: the camera or image entity with its map; shown in the popup. */
   map?: string;
+  /** An input_boolean that switches a plan, not a device: the binary_sensor that says whether the plan runs now. */
+  plan?: string;
 }
 
 export interface Battery {
@@ -56,6 +59,8 @@ export interface Preset {
 /** The configuration after validation: every optional key has its default. */
 export interface Settings {
   language: LanguageSetting;
+  /** The bar at the bottom with the other cards (core/page); empty = the card is no page of its own. */
+  navigation: PageLink[];
   houseMode?: string;
   summer: string;
   failedActions?: string;
@@ -78,6 +83,8 @@ export interface Settings {
     names: Record<string, LocalizedText>;
     /** sensor.zaluzie_posledni_akce: who moved each blind last, when and where to (attribute polozky). */
     lastAction?: string;
+    /** input_select with the choice for the next morning; its first option is the usual one. */
+    morning?: string;
     presets: Preset[];
     tolerance: number;
   };

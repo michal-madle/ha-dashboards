@@ -2,7 +2,7 @@
   "name": "ha-dashboards",
   "description": "Klima, Energie and Dům: three Lovelace cards for Home Assistant in one module",
   "license": "MIT",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "scripts": {

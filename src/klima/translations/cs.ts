@@ -10,6 +10,8 @@ const plural = (count: number, one: string, few: string, many: string): string =
   count === 1 ? one : count >= 2 && count <= 4 ? few : many;
 
 export const cs = {
+  /** Spoken name of the bar with the cards. */
+  navigation: "Karty",
   /** Card picker of Home Assistant. */
   cardDescription: "Přehled teploty, kvality vzduchu, vytápění a žaluzií v místnostech.",
 
@@ -46,6 +48,8 @@ export const cs = {
     illuminance: "Osvětlení",
     spoken: "Otevře počasí venku.",
   },
+  /** A minus next to the dash of a range reads badly („-2–3 °C“). */
+  rangeBelowZero: (from: string, to: string) => `${from}\u00a0až\u00a0${to}`,
   /** The states of a weather entity of Home Assistant in words. */
   weatherState: { "clear-night": "Jasno", "cloudy": "Zataženo", "exceptional": "Mimořádné", "fog": "Mlha", "hail": "Kroupy", "lightning": "Bouřka", "lightning-rainy": "Bouřka s deštěm", "partlycloudy": "Polojasno", "pouring": "Lijavec", "rainy": "Déšť", "snowy": "Sněžení", "snowy-rainy": "Déšť se sněhem", "sunny": "Slunečno", "windy": "Větrno", "windy-variant": "Větrno, oblačno" } as Record<string, string>,
   airLevel: { good: "dobrý", moderate: "zhoršený", poor: "špatný" },

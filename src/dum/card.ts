@@ -11,6 +11,7 @@ import { fetchHistory } from "../core/history";
 import { formatDuration } from "../core/i18n";
 import { HoldOrDoubleTap } from "../core/gesture";
 import { fitJoined, joined, joinedStyles, joinedText } from "../core/joined";
+import { renderNav } from "../core/page";
 import { Appearance } from "../core/palette";
 import { RunStarts } from "../core/runstart";
 import { Pending } from "../core/pending";
@@ -40,6 +41,10 @@ function batteryReading(hass: HomeAssistant | undefined, entity: string | undefi
 const weakWord = (word: BatteryWord | undefined): boolean => word === "low" || word === "critical";
 
 const SEEN_KEY = "dum-dashboard.log-seen";
+
+/** The choice of the next morning is shown from 18:00 until the blinds are up, at the latest until 12:30 (minutes of the day). */
+const EVENING_FROM = 18 * 60;
+const MORNING_TO = 12 * 60 + 30;
 
 /** The time „Co se stalo“ was last closed on this device; 0 when unknown (storage blocked or empty). */
 function readSeen(): number {
@@ -132,6 +137,7 @@ export class HaDumDashboard extends LitElement {
 
   setConfig(config: unknown): void {
     this._config = normalizeConfig(config);
+    this.toggleAttribute("data-page", this._config.navigation.length > 0);
   }
 
   getCardSize(): number {
@@ -210,7 +216,8 @@ export class HaDumDashboard extends LitElement {
       ${this.renderVentilation(config, i18n)} ${climate} ${this.renderDevices(config, i18n)} ${this.renderHealth(config, i18n)} ${this.renderLogRow(config, i18n)}
       ${this._error ? html`<div class="error" role="alert">${this._error}</div>` : nothing}
     </ha-card>
-    ${this.renderCoversDetail(config, i18n)} ${this.renderClimate(config, i18n)} ${this.renderLog(config, i18n)} ${this.renderHealthDetail(config, i18n)} ${this.renderRules(i18n)} ${this.renderDeviceDetail(config, i18n)}`;
+    ${this.renderCoversDetail(config, i18n)} ${this.renderClimate(config, i18n)} ${this.renderLog(config, i18n)} ${this.renderHealthDetail(config, i18n)} ${this.renderRules(i18n)} ${this.renderDeviceDetail(config, i18n)}
+    ${renderNav(config.navigation, i18n.language, i18n.t.navigation)}`;
   }
 
   /* ---------- Zdraví ---------- */
@@ -836,7 +843,7 @@ export class HaDumDashboard extends LitElement {
     // Only what has no tile of its own (spec: „Teď běží ukazuje jen to, co nemá vlastní dlaždici“).
     const tiled = new Set(config.devices.flatMap((group) => group.entities.map((item) => item.entity)));
     const active = config.running.filter((item) => !tiled.has(item.entity) && ["on", "cleaning", "returning"].includes(readText(this.hass, item.entity) ?? ""));
-    const parts = active.map((item) => `${this.name(item.name)} ${this.duration(item.entity)}`.trim());
+    const parts = active.map((item) => i18n.t.runningFor(this.name(item.name), this.duration(item.entity)).trim());
     return html`<h2><span>${i18n.t.running}</span></h2>
       <div class="group" data-part="running"><div class="row now ${active.length ? "" : "none"}"><span class="main" style="font-size:inherit;line-height:inherit">${parts.length ? joined(parts) : i18n.t.nothingRuns}</span></div></div>`;
   }
@@ -869,7 +876,7 @@ export class HaDumDashboard extends LitElement {
   private renderCovers(config: Settings, i18n: I18n): TemplateResult | typeof nothing {
     if (!config.covers.entities.length) return nothing;
     const last = config.covers.presets.length - 1;
-    return html`<h2>
+    return html`<h2 class="opens">
         <span>${i18n.t.covers}</span>
         <button class="chevron" type="button" data-open="covers" aria-haspopup="dialog" aria-label=${i18n.t.coversDetail} @click=${() => (this._detail = "covers")}>
           <span aria-hidden="true">›</span>
@@ -897,7 +904,42 @@ export class HaDumDashboard extends LitElement {
             @hdk-press=${() => this.setCovers(config, preset, `covers:${index}`)}
           ></hdk-tile>`;
         })}
-      </div>`;
+      </div>
+      ${this.renderMorning(config, i18n)}`;
+  }
+
+  /**
+   * When the blinds go up the next morning (`covers.morning`): from the evening until they are up. The first option is the
+   * usual one, any other is for one morning only; Home Assistant sets it back.
+   */
+  private renderMorning(config: Settings, i18n: I18n): TemplateResult | typeof nothing {
+    const t = i18n.t;
+    const id = config.covers.morning;
+    const entity = entityState(this.hass, id);
+    const options = entity && !isNoValue(entity.state) && Array.isArray(entity.attributes.options) ? entity.attributes.options.map(String) : [];
+    if (!id || !entity || options.length < 2) return nothing;
+    const now = new Date(this._now);
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    const evening = minutes >= EVENING_FROM;
+    const down = config.covers.entities.some((cover) => Number(entityState(this.hass, cover)?.attributes.current_position) < 50);
+    if (!evening && (minutes >= MORNING_TO || !down)) return nothing;
+    const heading = evening ? t.morningTomorrow : t.morningToday;
+    return html`<div class="group" data-part="morning">
+      <div class="setting">
+        <span class="main">${heading}<small>${entity.state === options[0] ? t.morningUsual : t.morningOnce(options[0])}</small></span>
+        <hdk-segmented
+          .options=${options.map((value) => ({ value, label: value }))}
+          .value=${entity.state}
+          .pending=${this.pending.has("morning")}
+          compact
+          label=${heading}
+          @hdk-select=${(event: CustomEvent<{ value: string }>) => {
+            const option = event.detail.value;
+            this.send("morning", { entities: [id], done: () => readText(this.hass, id) === option }, "input_select", "select_option", { entity_id: id, option });
+          }}
+        ></hdk-segmented>
+      </div>
+    </div>`;
   }
 
   /** When something happened: the time today, else the day. */
@@ -996,6 +1038,7 @@ export class HaDumDashboard extends LitElement {
             .name=${this.name(item.name)}
             .text=${missing ? t.unavailable : on ? t.runs(this.duration(item.entity)).trim() : t.off}
             .state=${(on ? "on" : "off") as TileState}
+            .tone=${item.entity === config.ventilation.mode ? "fresh" : undefined}
             .disabled=${missing}
             .hint=${t.hint}
             .hintAlign=${this.align(index)}
@@ -1047,13 +1090,16 @@ export class HaDumDashboard extends LitElement {
                 ></hdk-tile>`;
               }
               const on = entity?.state === "on";
+              // A plan that is on and rests now looks like the heating on its plan; it is not a device that runs.
+              const runs = !item.plan || readText(this.hass, item.plan) === "on";
               return html`<hdk-tile
                 kind="toggle"
                 guarded
                 data-entity=${item.entity}
                 .name=${this.name(item.name)}
-                .text=${missing ? t.unavailable : on ? t.on : t.off}
-                .state=${(on ? "on" : "off") as TileState}
+                .text=${missing ? t.unavailable : !on ? t.off : !item.plan ? t.on : `${t.schedule} · ${runs ? t.planRuns : t.planRests}`}
+                .state=${(on ? (runs ? "on" : "idle") : "off") as TileState}
+                .checked=${on}
                 .disabled=${missing}
                 .hint=${t.hint}
                 .hintAlign=${this.align(index)}
@@ -1417,6 +1463,7 @@ export class HaDumDashboard extends LitElement {
   private openTile(system: "heating" | "cooling", room: Named, text: string, tileState: TileState, missing: boolean): TemplateResult {
     return html`<hdk-tile
       kind="open"
+      .tone=${system === "heating" ? "warning" : undefined}
       data-entity=${room.entity}
       .name=${this.name(room.name)}
       .text=${text}

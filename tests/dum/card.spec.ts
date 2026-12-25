@@ -150,7 +150,7 @@ test.describe("fronta a co běží", () => {
 
   test("Teď běží: spotřebiče s dobou běhu a jednotkou, jinak „Nic neběží“", async ({ page }) => {
     await open(page);
-    await expect(page.locator('[data-part="running"]')).toHaveText("Pračka 42 min · Myčka 1 h 5 min");
+    await expect(page.locator('[data-part="running"]')).toHaveText("Pračka běží 42 min · Myčka běží 1 h 5 min");
     await open(page, "day");
     await expect(page.locator('[data-part="running"]')).toHaveText("Nic neběží");
   });
@@ -158,7 +158,7 @@ test.describe("fronta a co běží", () => {
   test("restart Home Assistantu nezačne doby znovu: Teď běží i větrák berou začátek z historie, bez historie platí last_changed", async ({ page }) => {
     await open(page, "restart");
     // Pračka: off, on před 30 min, on znovu při restartu (stejný stav). Myčka historii nemá.
-    await expect(page.locator('[data-part="running"]')).toHaveText("Pračka 30 min · Myčka 2 min");
+    await expect(page.locator('[data-part="running"]')).toHaveText("Pračka běží 30 min · Myčka běží 2 min");
     // Větrák: mezera unavailable při restartu běh nepřeruší.
     await expect(tile(page, "ventilation", "Záchod patro")).toBeVisible();
     expect((await tiles(page, "ventilation")).find((item) => item.name === "Záchod patro")?.text).toBe("Běží 25 min");
@@ -491,6 +491,7 @@ test.describe("ovládání", () => {
     expect((await tiles(page, "devices-0")).map((item) => [item.name, item.text, item.state])).toEqual([
       ["Kuchyně", "Zapnuto", "on"],
       ["Lampa pracovna", "Vypnuto", "off"],
+      ["Vánoční světýlka", "Plán · nesvítí", "idle"],
     ]);
     // Vypínač bez dalších možností přepíná dvojklepem a bliká do potvrzení.
     const kitchen = tile(page, "devices-0", "Kuchyně");
@@ -723,4 +724,164 @@ test("únik vody: první řádek „Potřebuje tebe“, červený, bez tlačítk
   expect(await axeViolations(page, ["page-has-heading-one"])).toEqual([]);
   await update(page, { "binary_sensor.kuchyne_mycka_unik_vody_unik_vody": { state: "off" } });
   await expect(leak).toHaveCount(0);
+});
+
+test.describe("volba rána, plán a stránka s pruhem", () => {
+  /** The clock of the page at a time of the day (the choice of the morning follows it). */
+  async function openAt(page: Page, hour: number, scenario = "evening"): Promise<void> {
+    const time = new Date();
+    time.setHours(hour, 15, 0, 0);
+    await page.clock.install({ time });
+    await open(page, scenario);
+  }
+
+  test("Zítra vytáhnout: večer pod předvolbami, první možnost je obvyklá, volba jde do Home Assistantu jedním klepnutím", async ({ page }) => {
+    await openAt(page, 19);
+    const morning = page.locator('[data-part="morning"]');
+    await expect(morning).toContainText("Zítra vytáhnout");
+    await expect(morning).toContainText("Až vstaneš");
+    const options = morning.getByRole("radio");
+    await expect(options).toHaveText(["Po probuzení", "9:30", "Ručně"]);
+    await expect(options.nth(0)).toHaveAttribute("aria-checked", "true");
+    await options.nth(1).click();
+    expect((await calls(page)).at(-1)).toEqual({ domain: "input_select", service: "select_option", data: { entity_id: "input_select.zaluzie_rano", option: "9:30" } });
+    await update(page, { "input_select.zaluzie_rano": { state: "9:30" } });
+    await expect(morning).toContainText("Jen jednou, potom zase „Po probuzení“");
+  });
+
+  test("ráno je volba vidět, dokud jsou žaluzie dole, odpoledne vůbec; bez entity není", async ({ page }) => {
+    await openAt(page, 8);
+    await expect(page.locator('[data-part="morning"]')).toContainText("Dnes vytáhnout");
+    const covers = ["loznice", "pracovna", "maxik", "mikulas"].map((room) => `cover.${room}_zaluzie_${room}`);
+    await update(page, Object.fromEntries(covers.map((id) => [id, { state: "open", attributes: { current_position: 100, current_tilt_position: 100 } }])));
+    await expect(page.locator('[data-part="morning"]')).toHaveCount(0);
+    await openAt(page, 15);
+    await expect(page.locator('[data-part="morning"]')).toHaveCount(0);
+    await openAt(page, 19);
+    await update(page, { "input_select.zaluzie_rano": { state: "unavailable" } });
+    await expect(page.locator('[data-part="morning"]')).toHaveCount(0);
+  });
+
+  test("plán (Vánoční světýlka): zapnutý a nesvítí je v klidu, svítí je zapnutá dlaždice, dvojklep plán vypne v obou případech", async ({ page }) => {
+    await open(page);
+    const plan = page.locator('hdk-tile[data-entity="input_boolean.vanocni_svetylka"]');
+    const look = () => plan.evaluate((el: any) => [el.state, el.text]);
+    expect(await look()).toEqual(["idle", "Plán · nesvítí"]);
+    await expect(plan.getByRole("switch")).toHaveAttribute("aria-checked", "true");
+    await plan.getByRole("switch").dblclick();
+    expect((await calls(page)).at(-1)).toEqual({ domain: "homeassistant", service: "turn_off", data: { entity_id: "input_boolean.vanocni_svetylka" } });
+    await update(page, { "binary_sensor.vanocni_svetylka_maji_svitit": { state: "on" } });
+    expect(await look()).toEqual(["on", "Plán · svítí"]);
+    await update(page, { "input_boolean.vanocni_svetylka": { state: "off" } });
+    expect(await look()).toEqual(["off", "Vypnuto"]);
+  });
+
+  test("význam barvy je v kartách stejný: Větrací režim zelený, topení Ručně oranžové, běžící větrák modrý", async ({ page }) => {
+    await open(page);
+    await update(page, { "input_boolean.ventilation_mode": { state: "on" } });
+    const colour = (entity: string) => page.locator(`hdk-tile[data-entity="${entity}"] button`).evaluate((el) => getComputedStyle(el).color);
+    expect(await colour("input_boolean.ventilation_mode")).toBe("rgb(48, 209, 88)");
+    expect(await colour("climate.pracovna_tado_ce_pracovna")).toBe("rgb(255, 146, 48)");
+    expect(await colour("switch.koupelna_vetrak_zachod_patro")).toBe("rgb(255, 255, 255)");
+  });
+
+  async function openPage(page: Page, theme = "dark", width = 393, height = 852, lang = "cs"): Promise<void> {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/tests/dum/harness.html?s=evening&nav=1&lang=${lang}${theme === "light" ? "&theme=light" : ""}`);
+    await page.waitForFunction(() => (window as any).__test?.ready === true);
+    // Home Assistant shows the card without a frame of its own (view of the type Panel).
+    await page.addStyleTag({ content: "main { padding: 0 !important; }" });
+    await page.locator("hdk-nav a").first().waitFor();
+  }
+
+  test("stránka: okraj 8 px, pozadí až ke kraji a pruh dole; bez navigation karta stránkou není", async ({ page }) => {
+    await openPage(page);
+    const box = await page.locator('[data-part="queue"]').boundingBox();
+    expect(box!.x).toBe(8);
+    expect(box!.width).toBe(393 - 16);
+    const bar = page.getByRole("navigation", { name: "Karty" });
+    await expect(bar.getByRole("link")).toHaveText(["Dům", "Klima", "Energie"]);
+    await expect(bar.getByRole("link", { name: "Dům" })).toHaveAttribute("aria-current", "page");
+    await expect(bar.getByRole("link", { name: "Klima" })).not.toHaveAttribute("aria-current");
+    const nav = (await page.locator("hdk-nav").boundingBox())!;
+    expect(nav.y + nav.height).toBe(852);
+    // The last row of the page is not under the bar.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const last = (await page.locator('[data-part="log"]').boundingBox())!;
+    expect(last.y + last.height).toBeLessThan(nav.y);
+    await open(page);
+    await expect(page.locator("hdk-nav")).toHaveCount(0);
+  });
+
+  test("pruh přepne pohled bez načtení stránky, vrátí se na místo, kde karta zůstala; klepnutí na zobrazenou jede nahoru", async ({ page }) => {
+    await openPage(page);
+    await page.evaluate(() => {
+      (window as any).__moves = [];
+      // Home Assistant starts every view at its top.
+      window.addEventListener("location-changed", () => {
+        (window as any).__moves.push(location.pathname);
+        requestAnimationFrame(() => window.scrollTo(0, 0));
+      });
+      window.scrollTo(0, 420);
+    });
+    await page.getByRole("link", { name: "Klima" }).click();
+    expect(await page.evaluate(() => (window as any).__moves)).toEqual(["/dashboard-dum/klima"]);
+    await expect(page.getByRole("link", { name: "Klima" })).toHaveAttribute("aria-current", "page");
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await page.waitForTimeout(800);
+    await page.getByRole("link", { name: "Dům" }).click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(420);
+    await page.waitForTimeout(800);
+    await page.getByRole("link", { name: "Dům" }).click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    expect(await page.evaluate(() => (window as any).__moves.length)).toBe(2);
+  });
+
+  test("karta vrácená do stránky označí v pruhu sebe, ne kartu, na kterou se odcházelo", async ({ page }) => {
+    await openPage(page);
+    // As Home Assistant does it: the path changes, the card leaves the page, and the same card comes back later.
+    await page.evaluate(() => {
+      const card = document.querySelector("ha-dum-dashboard")!;
+      const main = card.parentElement!;
+      const home = location.pathname + location.search;
+      const go = (path: string) => {
+        history.pushState(null, "", path);
+        window.dispatchEvent(new CustomEvent("location-changed"));
+      };
+      go("/dashboard-dum/klima");
+      return (card as any).updateComplete.then(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        card.remove();
+        go(home);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        main.append(card);
+      });
+    });
+    await expect(page.getByRole("link", { name: "Dům" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("link", { name: "Klima" })).not.toHaveAttribute("aria-current");
+  });
+
+  test("list leží nad pruhem; na šířku je pruh nízký, na širokém displeji pod kartou uprostřed; cíle aspoň 44 px, axe", async ({ page }) => {
+    await openPage(page);
+    await page.getByRole("button", { name: "Podrobnosti žaluzií" }).click();
+    const top = await page.evaluate(() => {
+      const card = document.querySelector("ha-dum-dashboard")!;
+      const nav = card.shadowRoot!.querySelector("hdk-nav")!.getBoundingClientRect();
+      return card.shadowRoot!.elementFromPoint(nav.left + nav.width / 2, nav.top + 10)?.localName;
+    });
+    expect(top).not.toBe("hdk-nav");
+    for (const [width, height, theme, lang] of [[320, 700, "dark", "sv"], [852, 393, "light", "cs"], [1280, 900, "dark", "en"]] as const) {
+      await openPage(page, theme, width, height, lang);
+      const boxes = await page.locator("hdk-nav a").evaluateAll((items) => items.map((item) => item.getBoundingClientRect()).map((box) => [box.width, box.height, box.left, box.right]));
+      for (const [w, h] of boxes) {
+        expect(w).toBeGreaterThanOrEqual(44);
+        expect(h).toBeGreaterThanOrEqual(44);
+      }
+      expect(boxes[2][3] - boxes[0][2]).toBeLessThanOrEqual(500);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect(await axeViolations(page, ["page-has-heading-one"]), `${width} ${theme}`).toEqual([]);
+    }
+    const card = (await page.locator('[data-part="queue"]').boundingBox())!;
+    expect([card.width, card.x]).toEqual([500, 390]);
+  });
 });
